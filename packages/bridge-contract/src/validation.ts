@@ -1,7 +1,5 @@
-import Ajv, { type ErrorObject, type ValidateFunction } from 'ajv';
-import addFormats from 'ajv-formats';
-import bridgeSchema from '../../../protocol/bridge-v1.schema.json' with { type: 'json' };
-import receiptSchema from '../../../protocol/receipt-v1.schema.json' with { type: 'json' };
+import type { ErrorObject, ValidateFunction } from 'ajv';
+import * as generated from './generated/validators.js';
 import {
   BRIDGE_COMMANDS,
   MAX_BRIDGE_PAYLOAD_BYTES,
@@ -12,16 +10,14 @@ import {
   type BridgeResultMap,
 } from './types.js';
 
-const ajv = new Ajv({ allErrors: true, strict: true });
-addFormats(ajv);
-ajv.addSchema(receiptSchema);
-ajv.addSchema(bridgeSchema);
-
-const requestValidator = ajv.compile({ $ref: `${bridgeSchema.$id}#/definitions/requests` });
-const responseValidator = ajv.compile({ $ref: `${bridgeSchema.$id}#/definitions/responseEnvelope` });
-const resultValidators = Object.fromEntries(BRIDGE_COMMANDS.map((command) => [
+// Validators are precompiled at build time (scripts/generate-validators.ts) so
+// this module never calls `new Function`; Apollo's CSP forbids 'unsafe-eval'.
+const validators = generated as unknown as Record<string, ValidateFunction>;
+const requestValidator = validators.validateRequest!;
+const responseValidator = validators.validateResponse!;
+const resultValidators = Object.fromEntries(BRIDGE_COMMANDS.map((command, index) => [
   command,
-  ajv.compile({ $ref: `${bridgeSchema.$id}#/definitions/results/${command}` }),
+  validators[`validateResult${index}`]!,
 ])) as Record<BridgeCommand, ValidateFunction>;
 
 export class ContractValidationError extends Error {
