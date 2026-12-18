@@ -320,6 +320,37 @@ private final class RecordingPrinter: PrinterAdapter {
     func submitDrawerPulse(actionID: String) throws -> Int { drawerSubmissions += 1; return drawerSubmissions }
 }
 
+final class HardwareOptInTests: XCTestCase {
+    private func defaults(_ enabled: Bool?) -> UserDefaults {
+        let suite = "hardware-opt-in-\(UUID().uuidString)"
+        let store = UserDefaults(suiteName: suite)!
+        if let enabled { store.set(enabled, forKey: "APOLLO_ENABLE_POS_HARDWARE") }
+        return store
+    }
+
+    func testPrintingStaysDisabledWithoutOptIn() {
+        let controller = HardwareController(environment: [:], userDefaults: defaults(nil), conflictingApplicationRunning: { false })
+        XCTAssertThrowsError(try controller.printTest(options: [:]))
+    }
+
+    func testUserDefaultsOptInEnablesHardwareGate() {
+        let controller = HardwareController(
+            printer: CountingPrinterForOptIn(),
+            environment: [:],
+            userDefaults: defaults(true),
+            conflictingApplicationRunning: { false }
+        )
+        XCTAssertEqual(try controller.printTest(options: [:])["status"] as? String, "accepted")
+    }
+}
+
+private final class CountingPrinterForOptIn: PrinterAdapter {
+    var isAvailable: Bool { true }
+    func information(isDefault: Bool) -> [String: Any] { ["id": ECLinePrinterAdapter.queueName, "name": "EC Line", "isDefault": isDefault, "supportedWidths": ["80mm"]] }
+    func submit(document: [String: Any], preferences: LocalDevicePreferences, copies: Int, printJobID: String) throws -> Int { 1 }
+    func submitDrawerPulse(actionID: String) throws -> Int { 1 }
+}
+
 final class ReceiptRasterLayoutTests: XCTestCase {
     private func ink(_ bitmap: ReceiptBitmap, x: Int, y: Int) -> Bool {
         let byte = bitmap.packedMonochromeData[y * (bitmap.width / 8) + x / 8]

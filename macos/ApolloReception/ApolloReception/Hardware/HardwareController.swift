@@ -19,6 +19,7 @@ final class HardwareController: HardwareControlling {
         logoStore: TicketLogoStore = .shared,
         profileStore: DeviceProfileStore = DeviceProfileStore(),
         environment: [String: String] = ProcessInfo.processInfo.environment,
+        userDefaults: UserDefaults = .standard,
         conflictingApplicationRunning: @escaping () -> Bool = HardwareController.isAltosRunning,
         now: @escaping () -> Date = Date.init
     ) {
@@ -28,7 +29,11 @@ final class HardwareController: HardwareControlling {
         self.profileStore = profileStore
         self.now = now
         self.conflictingApplicationRunning = conflictingApplicationRunning
+        // Local, non-secret machine opt-in: process environment for development,
+        // or `defaults write dev.romeruu.apollo-reception APOLLO_ENABLE_POS_HARDWARE -bool true`
+        // on the reception Mac. Drawer control stays Debug-only regardless.
         hardwareEnabled = environment["APOLLO_ENABLE_POS_HARDWARE"] == "1"
+            || userDefaults.bool(forKey: "APOLLO_ENABLE_POS_HARDWARE")
         #if DEBUG
         let drawerEnabled = environment["APOLLO_ENABLE_DRAWER_DIAGNOSTICS"] == "1"
         #else
