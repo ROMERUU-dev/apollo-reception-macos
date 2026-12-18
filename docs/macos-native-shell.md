@@ -137,3 +137,19 @@ WKWebView bridge roundtrip: pass
 An additional XCTest creates a real WKWebView, runs JavaScript, awaits the WebKit Promise reply, and verifies `requestId` plus the ping result. Screen capture was attempted, but macOS denied Terminal screen-recording access, so no screenshot is claimed.
 
 The synthetic harness contains no PHI, credentials, tokens, or production data. It proves the native window, WKWebView, internal route navigation, and bridge channel; it does not prove the Apollo frontend, OIDC, production networking, signing, Apple Silicon, or hardware.
+
+## Local install on the reception Mac
+
+The project disables code signing, so a Release build is unsigned. WebKit will
+not run web content for an unsigned app (the window stays black), so ad-hoc sign
+before installing:
+
+```bash
+codesign --force --deep -s - path/to/Release/ApolloReception.app
+ditto path/to/Release/ApolloReception.app ~/Applications/ApolloReception.app
+defaults write dev.romeruu.apollo-reception APOLLO_ENVIRONMENT -string production
+defaults write dev.romeruu.apollo-reception APOLLO_BASE_URL -string https://<apollo-origin>
+defaults write dev.romeruu.apollo-reception APOLLO_ENABLE_POS_HARDWARE -bool true
+```
+
+A private CA for the Apollo origin must be trusted in the System keychain.
