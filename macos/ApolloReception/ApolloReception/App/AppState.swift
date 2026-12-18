@@ -11,15 +11,26 @@ final class AppState: ObservableObject {
 
     let configuration: AppConfiguration?
     let configurationError: String?
+    let localDiagnosticsEnabled: Bool
+    let localDiagnosticHardwareEnabled: Bool
 
     @Published private(set) var loadState: LoadState = .idle
     @Published private(set) var currentURL: URL?
     @Published private(set) var reloadGeneration = 0
     @Published private(set) var blockedNavigation: URL?
 
-    init() {
+    init(
+        processEnvironment: [String: String] = ProcessInfo.processInfo.environment,
+        userDefaults: UserDefaults = .standard
+    ) {
+        localDiagnosticsEnabled = processEnvironment["APOLLO_LOCAL_DIAGNOSTICS"] == "1"
+        localDiagnosticHardwareEnabled = localDiagnosticsEnabled
+            && processEnvironment["APOLLO_ENABLE_POS_HARDWARE"] == "1"
         do {
-            configuration = try AppConfiguration.load()
+            configuration = try AppConfiguration.load(
+                processEnvironment: processEnvironment,
+                userDefaults: userDefaults
+            )
             configurationError = nil
         } catch {
             configuration = nil

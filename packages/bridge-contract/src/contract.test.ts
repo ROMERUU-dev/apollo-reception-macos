@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { JsonBridgeClient, UnsupportedCapabilityError, type BridgeTransport } from '@apollo/bridge-client';
 import { MockBridgeTransport, MockDesktopAdapter } from '@apollo/hardware-mock';
-import { ContractValidationError, errorResponse, validateBridgeRequest, type BridgeRequest, type BridgeResponse } from './index.js';
+import { ContractValidationError, errorResponse, validateBridgeRequest, validateCommandResult, type BridgeRequest, type BridgeResponse } from './index.js';
 
 const REQUEST_ID = '10000000-0000-4000-8000-000000000001';
 const signal = new AbortController().signal;
@@ -70,6 +70,18 @@ describe('bridge contract v1', () => {
   it('exposes contract errors with deterministic codes', () => {
     try { validateBridgeRequest(null); } catch (error) { expect(error).toBeInstanceOf(ContractValidationError); }
   });
+
+  it('accepts strict device profile updates without exposing filesystem or raw commands', () => {
+    expect(validateBridgeRequest({ version: 1, requestId: REQUEST_ID, command: 'device.updateProfile', payload: { width: '80mm', cutMode: 'partial', logoEnabled: true, logoAlignment: 'center' } }).command)
+      .toBe('device.updateProfile');
+    expect(() => validateBridgeRequest({ version: 1, requestId: REQUEST_ID, command: 'device.updateProfile', payload: { path: '/tmp/logo.png' } }))
+      .toThrowError(expect.objectContaining({ code: 'INVALID_REQUEST' }));
+  });
+
+  it('supports honest unknown print and pulse-sent drawer results', () => {
+    expect(validateCommandResult('printer.printJob', { printJobId: REQUEST_ID, status: 'unknown', acceptedAt: '2026-07-10T00:00:00.000Z' }).status).toBe('unknown');
+    expect(validateCommandResult('drawer.open', { actionId: REQUEST_ID, status: 'pulse_sent', reasonCode: 'supervisor_override', performedAt: '2026-07-10T00:00:00.000Z' }).status).toBe('pulse_sent');
+  });
 });
 
 describe('browser adapter', () => {
@@ -79,5 +91,7 @@ describe('browser adapter', () => {
     expect((await browser.getCapabilities()).capabilities).toEqual({ printing: false, cashDrawer: false, printerStatus: false, deviceSettings: false });
     expect((await browser.getDrawerStatus()).state).toBe('unavailable');
     await expect(browser.openDrawer({ actionId: REQUEST_ID, authorizationGrant: 'long-enough-invalid', reasonCode: 'cash_payment' })).rejects.toBeInstanceOf(UnsupportedCapabilityError);
+    await expect(browser.selectTicketLogo()).rejects.toBeInstanceOf(UnsupportedCapabilityError);
+    await expect(browser.updateDeviceProfile({ width: '80mm' })).rejects.toBeInstanceOf(UnsupportedCapabilityError);
   });
 });

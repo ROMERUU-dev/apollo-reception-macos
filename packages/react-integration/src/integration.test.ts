@@ -61,4 +61,13 @@ describe('React integration services', () => {
     const service = new CashDrawerService(adapter, { requestDrawerGrant: async (reasonCode) => ({ actionId: '60000000-0000-4000-8000-000000000001', authorizationGrant: grant, reasonCode }) });
     expect((await service.openAuthorized('cash_payment', { cashSessionId: 'synthetic-session' })).status).toBe('opened');
   });
+
+  it('uses an explicit diagnostic intent without a payment or cash movement', async () => {
+    const adapter = new MockDesktopAdapter({ drawerState: 'closed', grantVerifier: allowSyntheticGrant('apollo-debug-local-opt-in', ['supervisor_override']) });
+    const service = new CashDrawerService(adapter, undefined, () => '60000000-0000-4000-8000-000000000002');
+    const result = await service.openDiagnostic();
+    expect(result.status).toBe('opened');
+    expect(result.reasonCode).toBe('supervisor_override');
+    expect(adapter.events.at(-1)?.command).toBe('drawer.open');
+  });
 });

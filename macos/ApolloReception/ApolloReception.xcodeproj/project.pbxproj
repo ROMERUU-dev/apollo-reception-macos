@@ -9,15 +9,16 @@
 /* Begin PBXBuildFile section */
 		03F165D7B0AF540F89D93B61 /* WebViewCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27F0AB032C9436CE70C1B54C /* WebViewCoordinator.swift */; };
 		06552B6623218F6A44D02C48 /* BridgeDispatcherTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8BD53BEC10BF4A9F6FA159B /* BridgeDispatcherTests.swift */; };
-		1A98A9819712BE0D0E070789 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3F5E27103AB9CFB350343A80 /* WebKit.framework */; };
+		151BA6C3482430629ACFE505 /* HardwareController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2EE8290A25B0E6AD7E0132DF /* HardwareController.swift */; };
 		1BD1D245F50CFF52D2232003 /* AppConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22CD028496DB9094C0C0BC93 /* AppConfiguration.swift */; };
 		29694583B3B831790E1EEFA4 /* AppConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7B76373BC3C9FE8056C3773 /* AppConfigurationTests.swift */; };
-		373246CA5B4E4305DB608C42 /* AppKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8FF9927667F558B88CC2DF52 /* AppKit.framework */; };
 		3AF13FA9C11A2CF8D02E0033 /* ReceptionWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A16E1EB04633C957F2BEE2A0 /* ReceptionWebView.swift */; };
 		3D34AB44027062757B3D6463 /* BridgeProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C97B0CFB3BCC18EE6BB1870B /* BridgeProtocol.swift */; };
 		413DCEC72370AC669667B330 /* Environment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 646BA2946D8CE9955E7430DF /* Environment.swift */; };
 		46EDFB9BCEC8499FA3D3C94B /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA84F35D2C3A66CDB3CE0C7 /* AppState.swift */; };
 		4C2C91F050BD0B478969C509 /* BridgeMessageProcessor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4DA9596C71DA690EABD291F /* BridgeMessageProcessor.swift */; };
+		51F98AF06C772410A90F048D /* HardwareBringUpTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 989C87D462AD77A6B437F918 /* HardwareBringUpTests.swift */; };
+		672EC8D57113257531F50A7A /* HardwareModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AC83285053DD0D422AB3FC1 /* HardwareModels.swift */; };
 		86C44296D52404274FB5A32A /* BridgeRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 527C34C995F2B64D1C137C1C /* BridgeRequest.swift */; };
 		8872CB669A42780994A3F7DF /* NavigationPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9FF311325208598EE2B2A44 /* NavigationPolicy.swift */; };
 		88BE969EC84A144B5A839DB7 /* SchemaCompatibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B33219150C0B89D9B8F6503 /* SchemaCompatibilityTests.swift */; };
@@ -25,10 +26,14 @@
 		8B18A0A091080CACE558EBBE /* ApolloReceptionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 946E13655A3F22EBF49DB56E /* ApolloReceptionApp.swift */; };
 		93DECAA74BDAD6F1CE260BBD /* WKWebViewBridgeIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4687BD8C80E606476837C5C /* WKWebViewBridgeIntegrationTests.swift */; };
 		968434127E3B5599F78C76DD /* BridgeMessageHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F48B978F0039DB897B4797B /* BridgeMessageHandler.swift */; };
+		99AA82429F9BE17751389674 /* ECLinePrinterAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0437A97B033F5052285C2E /* ECLinePrinterAdapter.swift */; };
 		A43FAC5007556B256E33D865 /* BridgeResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB413C2AC2CDCF2377A57DC9 /* BridgeResponse.swift */; };
+		AD3B0B245D9BA5E6EDEB09F7 /* TicketLogoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D4A39B337A6B6073F90D8C6 /* TicketLogoStore.swift */; };
 		AF952F30280C2C949F82606F /* BridgeDispatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03EE0BAA6F2B5A18A7AE859A /* BridgeDispatcher.swift */; };
 		C85A44A221DFB306F3F79656 /* OriginPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D60A0E4B289D12F260D178E /* OriginPolicy.swift */; };
 		CFADF306D593DBD6B1B2F9B2 /* BridgeError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4735CC42E08673886BA90C1B /* BridgeError.swift */; };
+		D51E69B899804D4C1C7CD75E /* PrinterDrivenDrawerAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAE1CB74D676F25914AD7AF9 /* PrinterDrivenDrawerAdapter.swift */; };
+		E6B4C5DA5F49FE7DA8926079 /* PrinterAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B9F851011802ACC327E193F /* PrinterAdapter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,19 +48,23 @@
 
 /* Begin PBXFileReference section */
 		03EE0BAA6F2B5A18A7AE859A /* BridgeDispatcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeDispatcher.swift; sourceTree = "<group>"; };
+		0B9F851011802ACC327E193F /* PrinterAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrinterAdapter.swift; sourceTree = "<group>"; };
 		0EFAC6F5844FCE5EB25BCE17 /* NavigationPolicyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationPolicyTests.swift; sourceTree = "<group>"; };
 		0F48B978F0039DB897B4797B /* BridgeMessageHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeMessageHandler.swift; sourceTree = "<group>"; };
 		22CD028496DB9094C0C0BC93 /* AppConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfiguration.swift; sourceTree = "<group>"; };
 		27F0AB032C9436CE70C1B54C /* WebViewCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewCoordinator.swift; sourceTree = "<group>"; };
+		2EE8290A25B0E6AD7E0132DF /* HardwareController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareController.swift; sourceTree = "<group>"; };
 		392E200E63172CD6FB6CE451 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		3F5E27103AB9CFB350343A80 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
 		4735CC42E08673886BA90C1B /* BridgeError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeError.swift; sourceTree = "<group>"; };
+		4A0437A97B033F5052285C2E /* ECLinePrinterAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ECLinePrinterAdapter.swift; sourceTree = "<group>"; };
+		4AC83285053DD0D422AB3FC1 /* HardwareModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareModels.swift; sourceTree = "<group>"; };
 		527C34C995F2B64D1C137C1C /* BridgeRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeRequest.swift; sourceTree = "<group>"; };
 		646BA2946D8CE9955E7430DF /* Environment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Environment.swift; sourceTree = "<group>"; };
 		8B33219150C0B89D9B8F6503 /* SchemaCompatibilityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchemaCompatibilityTests.swift; sourceTree = "<group>"; };
 		8E34B3E25648BBCBF186B920 /* ApolloReceptionTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ApolloReceptionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		8FF9927667F558B88CC2DF52 /* AppKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
 		946E13655A3F22EBF49DB56E /* ApolloReceptionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApolloReceptionApp.swift; sourceTree = "<group>"; };
+		989C87D462AD77A6B437F918 /* HardwareBringUpTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareBringUpTests.swift; sourceTree = "<group>"; };
+		9D4A39B337A6B6073F90D8C6 /* TicketLogoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TicketLogoStore.swift; sourceTree = "<group>"; };
 		9D60A0E4B289D12F260D178E /* OriginPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OriginPolicy.swift; sourceTree = "<group>"; };
 		A16E1EB04633C957F2BEE2A0 /* ReceptionWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceptionWebView.swift; sourceTree = "<group>"; };
 		A8BD53BEC10BF4A9F6FA159B /* BridgeDispatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeDispatcherTests.swift; sourceTree = "<group>"; };
@@ -65,21 +74,10 @@
 		CCF600626889067120477361 /* ApolloReception.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ApolloReception.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D4687BD8C80E606476837C5C /* WKWebViewBridgeIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WKWebViewBridgeIntegrationTests.swift; sourceTree = "<group>"; };
 		E9FF311325208598EE2B2A44 /* NavigationPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationPolicy.swift; sourceTree = "<group>"; };
+		EAE1CB74D676F25914AD7AF9 /* PrinterDrivenDrawerAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrinterDrivenDrawerAdapter.swift; sourceTree = "<group>"; };
 		F7B76373BC3C9FE8056C3773 /* AppConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfigurationTests.swift; sourceTree = "<group>"; };
 		FB413C2AC2CDCF2377A57DC9 /* BridgeResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeResponse.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
-
-/* Begin PBXFrameworksBuildPhase section */
-		2FF5B9CD616AB6231BB2C18A /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				373246CA5B4E4305DB608C42 /* AppKit.framework in Frameworks */,
-				1A98A9819712BE0D0E070789 /* WebKit.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		0A5075476437A22D67A68324 /* Bridge */ = {
@@ -110,7 +108,6 @@
 			children = (
 				E9A2BFA13862649870A51567 /* ApolloReception */,
 				AF438F5313D31A986BF72201 /* Tests */,
-				7D84AABAE37011C59C59AF0E /* Frameworks */,
 				1F44D144831AFCBDA69E281A /* Products */,
 			);
 			sourceTree = "<group>";
@@ -126,15 +123,6 @@
 			path = Web;
 			sourceTree = "<group>";
 		};
-		7D84AABAE37011C59C59AF0E /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				8FF9927667F558B88CC2DF52 /* AppKit.framework */,
-				3F5E27103AB9CFB350343A80 /* WebKit.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 		9486E0BFB61B7AAE5743596F /* App */ = {
 			isa = PBXGroup;
 			children = (
@@ -144,16 +132,37 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		AAA8517044ACE34E6F86293B /* Hardware */ = {
+			isa = PBXGroup;
+			children = (
+				2EE8290A25B0E6AD7E0132DF /* HardwareController.swift */,
+				4AC83285053DD0D422AB3FC1 /* HardwareModels.swift */,
+				BE838F563EBF1CEF3D578E4B /* Branding */,
+				EE4FFF5B9C38270555EA7760 /* Drawer */,
+				E320806ADDF7FD2732CB2442 /* Printer */,
+			);
+			path = Hardware;
+			sourceTree = "<group>";
+		};
 		AF438F5313D31A986BF72201 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
 				F7B76373BC3C9FE8056C3773 /* AppConfigurationTests.swift */,
 				A8BD53BEC10BF4A9F6FA159B /* BridgeDispatcherTests.swift */,
+				989C87D462AD77A6B437F918 /* HardwareBringUpTests.swift */,
 				0EFAC6F5844FCE5EB25BCE17 /* NavigationPolicyTests.swift */,
 				8B33219150C0B89D9B8F6503 /* SchemaCompatibilityTests.swift */,
 				D4687BD8C80E606476837C5C /* WKWebViewBridgeIntegrationTests.swift */,
 			);
 			path = Tests;
+			sourceTree = "<group>";
+		};
+		BE838F563EBF1CEF3D578E4B /* Branding */ = {
+			isa = PBXGroup;
+			children = (
+				9D4A39B337A6B6073F90D8C6 /* TicketLogoStore.swift */,
+			);
+			path = Branding;
 			sourceTree = "<group>";
 		};
 		D216E43F9BC9733B9CDF061D /* Configuration */ = {
@@ -165,6 +174,15 @@
 			path = Configuration;
 			sourceTree = "<group>";
 		};
+		E320806ADDF7FD2732CB2442 /* Printer */ = {
+			isa = PBXGroup;
+			children = (
+				4A0437A97B033F5052285C2E /* ECLinePrinterAdapter.swift */,
+				0B9F851011802ACC327E193F /* PrinterAdapter.swift */,
+			);
+			path = Printer;
+			sourceTree = "<group>";
+		};
 		E9A2BFA13862649870A51567 /* ApolloReception */ = {
 			isa = PBXGroup;
 			children = (
@@ -172,9 +190,18 @@
 				9486E0BFB61B7AAE5743596F /* App */,
 				0A5075476437A22D67A68324 /* Bridge */,
 				D216E43F9BC9733B9CDF061D /* Configuration */,
+				AAA8517044ACE34E6F86293B /* Hardware */,
 				44662C60FC0E54412AB06D0C /* Web */,
 			);
 			path = ApolloReception;
+			sourceTree = "<group>";
+		};
+		EE4FFF5B9C38270555EA7760 /* Drawer */ = {
+			isa = PBXGroup;
+			children = (
+				EAE1CB74D676F25914AD7AF9 /* PrinterDrivenDrawerAdapter.swift */,
+			);
+			path = Drawer;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -201,7 +228,6 @@
 			buildConfigurationList = 67376D185940762E392626DB /* Build configuration list for PBXNativeTarget "ApolloReception" */;
 			buildPhases = (
 				326F437903128B16E51EBCE9 /* Sources */,
-				2FF5B9CD616AB6231BB2C18A /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -221,8 +247,11 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1520;
 				TargetAttributes = {
+					241E8D17CDCC76DBE03B58EC = {
+						DevelopmentTeam = "";
+					};
 					A2F52B8B9F79E7E3052FB120 = {
-						ProvisioningStyle = Automatic;
+						DevelopmentTeam = "";
 					};
 				};
 			};
@@ -259,10 +288,16 @@
 				3D34AB44027062757B3D6463 /* BridgeProtocol.swift in Sources */,
 				86C44296D52404274FB5A32A /* BridgeRequest.swift in Sources */,
 				A43FAC5007556B256E33D865 /* BridgeResponse.swift in Sources */,
+				99AA82429F9BE17751389674 /* ECLinePrinterAdapter.swift in Sources */,
 				413DCEC72370AC669667B330 /* Environment.swift in Sources */,
+				151BA6C3482430629ACFE505 /* HardwareController.swift in Sources */,
+				672EC8D57113257531F50A7A /* HardwareModels.swift in Sources */,
 				8872CB669A42780994A3F7DF /* NavigationPolicy.swift in Sources */,
 				C85A44A221DFB306F3F79656 /* OriginPolicy.swift in Sources */,
+				E6B4C5DA5F49FE7DA8926079 /* PrinterAdapter.swift in Sources */,
+				D51E69B899804D4C1C7CD75E /* PrinterDrivenDrawerAdapter.swift in Sources */,
 				3AF13FA9C11A2CF8D02E0033 /* ReceptionWebView.swift in Sources */,
+				AD3B0B245D9BA5E6EDEB09F7 /* TicketLogoStore.swift in Sources */,
 				03F165D7B0AF540F89D93B61 /* WebViewCoordinator.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -273,6 +308,7 @@
 			files = (
 				29694583B3B831790E1EEFA4 /* AppConfigurationTests.swift in Sources */,
 				06552B6623218F6A44D02C48 /* BridgeDispatcherTests.swift in Sources */,
+				51F98AF06C772410A90F048D /* HardwareBringUpTests.swift in Sources */,
 				8A6230F3B1D2D8B97CB47457 /* NavigationPolicyTests.swift in Sources */,
 				88BE969EC84A144B5A839DB7 /* SchemaCompatibilityTests.swift in Sources */,
 				93DECAA74BDAD6F1CE260BBD /* WKWebViewBridgeIntegrationTests.swift in Sources */,
@@ -294,8 +330,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -342,6 +380,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -374,16 +413,16 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				ENABLE_HARDENED_RUNTIME = NO;
 				INFOPLIST_FILE = ApolloReception/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "dev.romeruu.apollo-reception";
-				PRODUCT_MODULE_NAME = ApolloReception;
 				PRODUCT_NAME = ApolloReception;
 				SDKROOT = macosx;
 			};
@@ -424,6 +463,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -449,8 +489,10 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -466,16 +508,16 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				ENABLE_HARDENED_RUNTIME = NO;
 				INFOPLIST_FILE = ApolloReception/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "dev.romeruu.apollo-reception";
-				PRODUCT_MODULE_NAME = ApolloReception;
 				PRODUCT_NAME = ApolloReception;
 				SDKROOT = macosx;
 			};

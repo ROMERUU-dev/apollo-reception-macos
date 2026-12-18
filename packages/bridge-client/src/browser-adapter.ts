@@ -1,4 +1,4 @@
-import { BRIDGE_PROTOCOL, validateBridgeRequest, type BridgeRequest, type DesktopCapabilities, type OpenDrawerRequest, type PrintJobRequest, type PrintJobResult } from '@apollo/bridge-contract';
+import { BRIDGE_PROTOCOL, validateBridgeRequest, type BridgeRequest, type DesktopCapabilities, type DeviceProfileUpdate, type OpenDrawerRequest, type PrintJobRequest, type PrintJobResult } from '@apollo/bridge-contract';
 import { assertReceiptDocument } from '@apollo/receipt-core';
 import { UnsupportedCapabilityError } from './errors.js';
 import type { ApolloDesktopBridge } from './interface.js';
@@ -38,6 +38,9 @@ export class BrowserAdapter implements ApolloDesktopBridge {
   getDrawerStatus() { return Promise.resolve({ state: 'unavailable' as const, message: 'Cash drawer control is unavailable in a browser.' }); }
   openDrawer(_request: OpenDrawerRequest): Promise<never> { return Promise.reject(new UnsupportedCapabilityError('cashDrawer')); }
   getDeviceProfile() { return Promise.resolve({ deviceId: 'browser', displayName: 'Web browser', platform: 'browser' as const, settingsWritable: false }); }
+  updateDeviceProfile(_update: DeviceProfileUpdate): Promise<never> { return Promise.reject(new UnsupportedCapabilityError('deviceSettings')); }
+  selectTicketLogo(): Promise<never> { return Promise.reject(new UnsupportedCapabilityError('deviceSettings')); }
+  removeTicketLogo(): Promise<never> { return Promise.reject(new UnsupportedCapabilityError('deviceSettings')); }
 }
 
 export function windowPrintFallback(): (request: PrintJobRequest) => void {

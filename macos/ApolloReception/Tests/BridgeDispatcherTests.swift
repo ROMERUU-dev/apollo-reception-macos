@@ -5,7 +5,7 @@ final class BridgeDispatcherTests: XCTestCase {
     private let requestID = "10000000-0000-4000-8000-000000000001"
     private let fixedDate = Date(timeIntervalSince1970: 1_767_225_600)
     private lazy var processor = BridgeMessageProcessor(
-        dispatcher: BridgeDispatcher(now: { self.fixedDate })
+        dispatcher: BridgeDispatcher(now: { self.fixedDate }, hardware: UnavailableHardware())
     )
 
     func testPing() throws {
@@ -29,7 +29,7 @@ final class BridgeDispatcherTests: XCTestCase {
         XCTAssertEqual(capabilities["printing"] as? Bool, false)
         XCTAssertEqual(capabilities["cashDrawer"] as? Bool, false)
         XCTAssertEqual(capabilities["printerStatus"] as? Bool, false)
-        XCTAssertEqual(capabilities["deviceSettings"] as? Bool, false)
+        XCTAssertEqual(capabilities["deviceSettings"] as? Bool, true)
     }
 
     func testInvalidProtocolVersion() throws {
@@ -71,9 +71,10 @@ final class BridgeDispatcherTests: XCTestCase {
         XCTAssertEqual(first.message, second.message)
     }
 
-    func testUnsupportedHardwareCapability() throws {
+    func testUnavailableHardwareIsReportedWithoutInventingAPrinter() throws {
         let response = processor.process(request(command: "printer.list"))
-        XCTAssertEqual(try error(response).code, "UNSUPPORTED_CAPABILITY")
+        XCTAssertEqual(response["ok"] as? Bool, true)
+        XCTAssertEqual((response["result"] as? [[String: Any]])?.count, 0)
     }
 
     func testStrictEnvelopeRejectsExtraProperties() throws {
@@ -105,4 +106,19 @@ final class BridgeDispatcherTests: XCTestCase {
             try XCTUnwrap(value["message"] as? String)
         )
     }
+}
+
+private final class UnavailableHardware: HardwareControlling {
+    func capabilities() -> [String: Any] { ["printing": false, "cashDrawer": false, "printerStatus": false, "deviceSettings": true] }
+    func listPrinters() throws -> [[String: Any]] { [] }
+    func printerStatus(printerId: String?) throws -> [String: Any] { ["printerId": printerId ?? "none", "state": "unavailable"] }
+    func printTest(options: [String: Any]) throws -> [String: Any] { throw unsupported() }
+    func printJob(payload: [String: Any]) throws -> [String: Any] { throw unsupported() }
+    func drawerStatus() throws -> [String: Any] { ["state": "unavailable"] }
+    func openDrawer(payload: [String: Any]) throws -> [String: Any] { throw unsupported() }
+    func deviceProfile() throws -> [String: Any] { ["deviceId": "test", "displayName": "Test", "platform": "macos", "settingsWritable": true] }
+    func updateDeviceProfile(payload: [String: Any]) throws -> [String: Any] { try deviceProfile() }
+    func selectTicketLogo() throws -> [String: Any] { throw unsupported() }
+    func removeTicketLogo() throws -> [String: Any] { ["removed": false] }
+    private func unsupported() -> BridgeError { BridgeError(code: .unsupportedCapability, message: "Unavailable in test.") }
 }

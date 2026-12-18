@@ -54,7 +54,8 @@ struct BridgeRequestValidator {
     private func validatePayload(_ payload: [String: Any], for command: BridgeCommand) throws {
         let isValid: Bool
         switch command {
-        case .getVersion, .getCapabilities, .printerList, .drawerStatus, .deviceGetProfile:
+        case .getVersion, .getCapabilities, .printerList, .drawerStatus, .deviceGetProfile,
+             .deviceSelectTicketLogo, .deviceRemoveTicketLogo:
             isValid = payload.isEmpty
         case .ping:
             isValid = exactKeys(payload, required: [], allowed: ["nonce"])
@@ -68,6 +69,8 @@ struct BridgeRequestValidator {
             isValid = validatePrintJob(payload)
         case .drawerOpen:
             isValid = validateDrawerOpen(payload)
+        case .deviceUpdateProfile:
+            isValid = validateDeviceProfileUpdate(payload)
         }
         guard isValid else {
             throw BridgeError(code: .invalidRequest, message: "Invalid \(command.rawValue) request payload.")
@@ -75,13 +78,28 @@ struct BridgeRequestValidator {
     }
 
     private func validatePrintOptions(_ value: [String: Any]) -> Bool {
-        guard exactKeys(value, required: [], allowed: ["printerId", "copies", "width"]),
+        guard exactKeys(value, required: [], allowed: ["printerId", "copies", "width", "cutMode"]),
               optionalString(value["printerId"], minimum: 1, maximum: 120) else { return false }
         if let copiesValue = value["copies"] {
             guard let copies = strictInteger(copiesValue), (1...5).contains(copies) else { return false }
         }
         if let width = value["width"] as? String, !["58mm", "80mm"].contains(width) { return false }
         if value.keys.contains("width") && value["width"] as? String == nil { return false }
+        if let cutMode = value["cutMode"] as? String, !["none", "full", "partial"].contains(cutMode) { return false }
+        if value.keys.contains("cutMode") && value["cutMode"] as? String == nil { return false }
+        return true
+    }
+
+    private func validateDeviceProfileUpdate(_ value: [String: Any]) -> Bool {
+        guard exactKeys(value, required: [], allowed: ["printerId", "width", "cutMode", "logoEnabled", "logoAlignment"]),
+              optionalString(value["printerId"], minimum: 1, maximum: 120) else { return false }
+        if let width = value["width"] as? String, !["58mm", "80mm"].contains(width) { return false }
+        if value.keys.contains("width") && value["width"] as? String == nil { return false }
+        if let cutMode = value["cutMode"] as? String, !["none", "full", "partial"].contains(cutMode) { return false }
+        if value.keys.contains("cutMode") && value["cutMode"] as? String == nil { return false }
+        if let alignment = value["logoAlignment"] as? String, !["left", "center", "right"].contains(alignment) { return false }
+        if value.keys.contains("logoAlignment") && value["logoAlignment"] as? String == nil { return false }
+        if value.keys.contains("logoEnabled"), value["logoEnabled"] as? Bool == nil { return false }
         return true
     }
 

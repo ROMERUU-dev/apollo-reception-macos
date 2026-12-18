@@ -34,6 +34,9 @@ export class MockBridgeTransport implements BridgeTransport {
         case 'drawer.status': result = await this.adapter.getDrawerStatus(); break;
         case 'drawer.open': result = await this.adapter.openDrawer(request.payload); break;
         case 'device.getProfile': result = await this.adapter.getDeviceProfile(); break;
+        case 'device.updateProfile': result = await this.adapter.updateDeviceProfile(request.payload); break;
+        case 'device.selectTicketLogo': result = await this.adapter.selectTicketLogo(); break;
+        case 'device.removeTicketLogo': result = await this.adapter.removeTicketLogo(); break;
       }
       return successResponse(request.requestId, result);
     } catch (error) {

@@ -29,4 +29,27 @@ describe('WKWebView bridge transport', () => {
     expect(hasApolloWebKitBridge({})).toBe(false);
     expect(() => createApolloWebKitTransport({})).toThrow('Apollo WKWebView bridge is unavailable.');
   });
+
+  it('gives the native file picker an interactive timeout without relaxing ordinary calls', async () => {
+    const postMessage = vi.fn(async (request: unknown) => {
+      await new Promise((resolve) => setTimeout(resolve, 15));
+      const candidate = request as { requestId: string; command: string };
+      return {
+        version: 1,
+        requestId: candidate.requestId,
+        ok: true,
+        result: candidate.command === 'device.selectTicketLogo'
+          ? { assetId: 'ticket-logo', logicalName: 'logo.png', sha256: 'a'.repeat(64), width: 640, height: 180, fileSize: 12_225, updatedAt: '2026-01-01T00:00:00.000Z', status: 'ready', previewURL: `apollo-reception-asset://ticket-logo?rev=${'a'.repeat(64)}` }
+          : { pong: '', timestamp: '2026-01-01T00:00:00.000Z' },
+      };
+    });
+    const client = new JsonBridgeClient(createApolloWebKitTransport({ apolloNativeBridge: { postMessage } }), {
+      timeoutMs: 5,
+      interactiveTimeoutMs: 50,
+      requestIdFactory: () => REQUEST_ID,
+    });
+
+    await expect(client.ping()).rejects.toMatchObject({ code: 'TIMEOUT' });
+    await expect(client.selectTicketLogo()).resolves.toMatchObject({ assetId: 'ticket-logo', width: 640, height: 180 });
+  });
 });

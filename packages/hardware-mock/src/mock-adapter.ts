@@ -3,6 +3,7 @@ import {
   validateBridgeRequest,
   type BridgeRequest,
   type DesktopCapabilities,
+  type DeviceProfileUpdate,
   type DrawerReasonCode,
   type DrawerResult,
   type DrawerState,
@@ -12,6 +13,7 @@ import {
   type PrintJobRequest,
   type PrintJobResult,
   type PrintOptions,
+  type TicketLogoMetadata,
 } from '@apollo/bridge-contract';
 import { DesktopBridgeError, type ApolloDesktopBridge } from '@apollo/bridge-client';
 import { assertReceiptDocument, syntheticReceipt } from '@apollo/receipt-core';
@@ -50,6 +52,7 @@ export class MockDesktopAdapter implements ApolloDesktopBridge {
   private readonly printResults = new Map<string, PrintJobResult>();
   private readonly drawerResults = new Map<string, DrawerResult>();
   readonly events: MockEvent[] = [];
+  private ticketLogo: TicketLogoMetadata | undefined;
 
   constructor(options: MockDesktopAdapterOptions = {}) {
     this.printerState = options.printerState ?? 'ready';
@@ -122,7 +125,17 @@ export class MockDesktopAdapter implements ApolloDesktopBridge {
     this.record('drawer.open', 'success', validated.actionId);
     return result;
   }
-  getDeviceProfile() { return Promise.resolve({ deviceId: 'mock-linux-1', displayName: 'Apollo Linux Hardware Simulator', platform: 'mock-linux' as const, settingsWritable: true }); }
+  getDeviceProfile() { return Promise.resolve({
+    deviceId: 'mock-linux-1', displayName: 'Apollo Linux Hardware Simulator', platform: 'mock-linux' as const, settingsWritable: true,
+    selectedPrinterId: 'mock-printer-1', ticket: { width: '80mm' as const, cutMode: 'partial' as const, logoEnabled: Boolean(this.ticketLogo), logoAlignment: 'center' as const, ...(this.ticketLogo ? { logo: this.ticketLogo } : {}) },
+    diagnosticDrawerEnabled: false,
+  }); }
+  updateDeviceProfile(_update: DeviceProfileUpdate) { return this.getDeviceProfile(); }
+  async selectTicketLogo(): Promise<TicketLogoMetadata> {
+    this.ticketLogo = { assetId: 'ticket-logo' as const, logicalName: 'synthetic-logo.png', width: 320, height: 120, fileSize: 1024, sha256: 'a'.repeat(64), updatedAt: this.now().toISOString(), status: 'ready' as const, previewURL: `apollo-reception-asset://ticket-logo?rev=${'a'.repeat(64)}` };
+    return this.ticketLogo;
+  }
+  async removeTicketLogo() { const removed = Boolean(this.ticketLogo); this.ticketLogo = undefined; return { removed }; }
 }
 
 export function allowSyntheticGrant(expectedGrant: string, allowedReasons?: DrawerReasonCode[]) {

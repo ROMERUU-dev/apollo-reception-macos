@@ -52,6 +52,40 @@ final class AppConfigurationTests: XCTestCase {
         XCTAssertTrue(configuration.externalOrigins.contains(try WebOrigin(url: XCTUnwrap(URL(string: "https://docs.example")))))
     }
 
+    @MainActor
+    func testLocalDiagnosticsCanStartWithoutServerConfiguration() throws {
+        let suite = "ApolloReceptionTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let state = AppState(
+            processEnvironment: ["APOLLO_LOCAL_DIAGNOSTICS": "1"],
+            userDefaults: defaults
+        )
+
+        XCTAssertTrue(state.localDiagnosticsEnabled)
+        XCTAssertFalse(state.localDiagnosticHardwareEnabled)
+        XCTAssertNil(state.configuration)
+    }
+
+    @MainActor
+    func testLocalDiagnosticsRequireSeparateHardwareOptIn() throws {
+        let suite = "ApolloReceptionTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let state = AppState(
+            processEnvironment: [
+                "APOLLO_LOCAL_DIAGNOSTICS": "1",
+                "APOLLO_ENABLE_POS_HARDWARE": "1"
+            ],
+            userDefaults: defaults
+        )
+
+        XCTAssertTrue(state.localDiagnosticHardwareEnabled)
+        XCTAssertNil(state.configuration)
+    }
+
     private func load(_ values: [String: String]) throws -> AppConfiguration {
         let suite = "ApolloReceptionTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))

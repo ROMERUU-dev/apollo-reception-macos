@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 @preconcurrency import WebKit
 
 @MainActor
@@ -76,6 +77,30 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         appState.failLoading("Web content stopped unexpectedly. Reload is available.")
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        runOpenPanelWith parameters: WKOpenPanelParameters,
+        initiatedByFrame frame: WKFrameInfo,
+        completionHandler: @escaping ([URL]?) -> Void
+    ) {
+        let panel = NSOpenPanel()
+        panel.title = "Seleccionar logo para ticket"
+        panel.prompt = "Seleccionar imagen"
+        panel.allowedContentTypes = [.png, .jpeg]
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+
+        let finish: (NSApplication.ModalResponse) -> Void = { response in
+            completionHandler(response == .OK ? panel.urls : nil)
+        }
+        if let window = webView.window {
+            panel.beginSheetModal(for: window, completionHandler: finish)
+        } else {
+            panel.begin(completionHandler: finish)
+        }
     }
 
     private func report(_ error: Error) {

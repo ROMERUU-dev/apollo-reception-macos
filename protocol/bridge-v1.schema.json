@@ -16,7 +16,8 @@
       "properties": {
         "printerId": { "type": "string", "minLength": 1, "maxLength": 120 },
         "copies": { "type": "integer", "minimum": 1, "maximum": 5 },
-        "width": { "enum": ["58mm", "80mm"] }
+        "width": { "enum": ["58mm", "80mm"] },
+        "cutMode": { "enum": ["none", "full", "partial"] }
       }
     },
     "requests": {
@@ -30,7 +31,10 @@
         { "$ref": "#/definitions/requestPrinterPrintJob" },
         { "$ref": "#/definitions/requestDrawerStatus" },
         { "$ref": "#/definitions/requestDrawerOpen" },
-        { "$ref": "#/definitions/requestDeviceGetProfile" }
+        { "$ref": "#/definitions/requestDeviceGetProfile" },
+        { "$ref": "#/definitions/requestDeviceUpdateProfile" },
+        { "$ref": "#/definitions/requestDeviceSelectTicketLogo" },
+        { "$ref": "#/definitions/requestDeviceRemoveTicketLogo" }
       ]
     },
     "requestBridgeGetVersion": { "$ref": "#/definitions/baseEmptyBridgeGetVersion" },
@@ -44,10 +48,13 @@
     "requestDrawerStatus": { "type": "object", "additionalProperties": false, "required": ["version", "requestId", "command", "payload"], "properties": { "version": { "const": 1 }, "requestId": { "$ref": "#/definitions/requestId" }, "command": { "const": "drawer.status" }, "payload": { "$ref": "#/definitions/emptyPayload" } } },
     "requestDrawerOpen": { "type": "object", "additionalProperties": false, "required": ["version", "requestId", "command", "payload"], "properties": { "version": { "const": 1 }, "requestId": { "$ref": "#/definitions/requestId" }, "command": { "const": "drawer.open" }, "payload": { "type": "object", "additionalProperties": false, "required": ["actionId", "authorizationGrant", "reasonCode"], "properties": { "actionId": { "type": "string", "format": "uuid" }, "authorizationGrant": { "type": "string", "minLength": 16, "maxLength": 4096 }, "reasonCode": { "enum": ["cash_payment", "cash_deposit", "cash_withdrawal", "cash_opening", "cash_closing", "supervisor_override"] } } } } },
     "requestDeviceGetProfile": { "type": "object", "additionalProperties": false, "required": ["version", "requestId", "command", "payload"], "properties": { "version": { "const": 1 }, "requestId": { "$ref": "#/definitions/requestId" }, "command": { "const": "device.getProfile" }, "payload": { "$ref": "#/definitions/emptyPayload" } } },
+    "requestDeviceUpdateProfile": { "type": "object", "additionalProperties": false, "required": ["version", "requestId", "command", "payload"], "properties": { "version": { "const": 1 }, "requestId": { "$ref": "#/definitions/requestId" }, "command": { "const": "device.updateProfile" }, "payload": { "$ref": "#/definitions/deviceProfileUpdate" } } },
+    "requestDeviceSelectTicketLogo": { "type": "object", "additionalProperties": false, "required": ["version", "requestId", "command", "payload"], "properties": { "version": { "const": 1 }, "requestId": { "$ref": "#/definitions/requestId" }, "command": { "const": "device.selectTicketLogo" }, "payload": { "$ref": "#/definitions/emptyPayload" } } },
+    "requestDeviceRemoveTicketLogo": { "type": "object", "additionalProperties": false, "required": ["version", "requestId", "command", "payload"], "properties": { "version": { "const": 1 }, "requestId": { "$ref": "#/definitions/requestId" }, "command": { "const": "device.removeTicketLogo" }, "payload": { "$ref": "#/definitions/emptyPayload" } } },
     "responseEnvelope": {
       "oneOf": [
         { "type": "object", "additionalProperties": false, "required": ["version", "requestId", "ok", "result"], "properties": { "version": { "const": 1 }, "requestId": { "$ref": "#/definitions/requestId" }, "ok": { "const": true }, "result": {} } },
-        { "type": "object", "additionalProperties": false, "required": ["version", "requestId", "ok", "error"], "properties": { "version": { "const": 1 }, "requestId": { "$ref": "#/definitions/requestId" }, "ok": { "const": false }, "error": { "type": "object", "additionalProperties": false, "required": ["code", "message"], "properties": { "code": { "enum": ["INVALID_REQUEST", "UNSUPPORTED_VERSION", "UNKNOWN_COMMAND", "PAYLOAD_TOO_LARGE", "TIMEOUT", "CANCELLED", "UNSUPPORTED_CAPABILITY", "PRINTER_UNAVAILABLE", "PRINTER_OFFLINE", "PRINTER_OUT_OF_PAPER", "PRINTER_COVER_OPEN", "PRINTER_BUSY", "PRINT_FAILED", "DRAWER_UNAVAILABLE", "DRAWER_UNAUTHORIZED", "DUPLICATE_ACTION", "INTERNAL_ERROR"] }, "message": { "type": "string", "minLength": 1, "maxLength": 240 }, "details": { "type": "object" } } } } }
+        { "type": "object", "additionalProperties": false, "required": ["version", "requestId", "ok", "error"], "properties": { "version": { "const": 1 }, "requestId": { "$ref": "#/definitions/requestId" }, "ok": { "const": false }, "error": { "type": "object", "additionalProperties": false, "required": ["code", "message"], "properties": { "code": { "enum": ["INVALID_REQUEST", "UNSUPPORTED_VERSION", "UNKNOWN_COMMAND", "PAYLOAD_TOO_LARGE", "TIMEOUT", "CANCELLED", "UNSUPPORTED_CAPABILITY", "PRINTER_UNAVAILABLE", "PRINTER_OFFLINE", "PRINTER_OUT_OF_PAPER", "PRINTER_COVER_OPEN", "PRINTER_BUSY", "PRINT_FAILED", "DRAWER_UNAVAILABLE", "DRAWER_UNAUTHORIZED", "DUPLICATE_ACTION", "ASSET_INVALID", "ASSET_TOO_LARGE", "DEVICE_SETTINGS_UNAVAILABLE", "COOLDOWN_ACTIVE", "INTERNAL_ERROR"] }, "message": { "type": "string", "minLength": 1, "maxLength": 240 }, "details": { "type": "object" } } } } }
       ]
     },
     "results": {
@@ -60,15 +67,21 @@
       "printer.printJob": { "$ref": "#/definitions/printJobResult" },
       "drawer.status": { "$ref": "#/definitions/drawerStatus" },
       "drawer.open": { "$ref": "#/definitions/drawerResult" },
-      "device.getProfile": { "$ref": "#/definitions/deviceProfile" }
+      "device.getProfile": { "$ref": "#/definitions/deviceProfile" },
+      "device.updateProfile": { "$ref": "#/definitions/deviceProfile" },
+      "device.selectTicketLogo": { "$ref": "#/definitions/ticketLogoMetadata" },
+      "device.removeTicketLogo": { "type": "object", "additionalProperties": false, "required": ["removed"], "properties": { "removed": { "type": "boolean" } } }
     },
     "capabilities": { "type": "object", "additionalProperties": false, "required": ["bridgeVersion", "platform", "capabilities"], "properties": { "bridgeVersion": { "const": 1 }, "platform": { "enum": ["browser", "mock-linux", "macos"] }, "capabilities": { "type": "object", "additionalProperties": false, "required": ["printing", "cashDrawer", "printerStatus", "deviceSettings"], "properties": { "printing": { "type": "boolean" }, "cashDrawer": { "type": "boolean" }, "printerStatus": { "type": "boolean" }, "deviceSettings": { "type": "boolean" } } } } },
-    "printerInfo": { "type": "object", "additionalProperties": false, "required": ["id", "name", "isDefault", "supportedWidths"], "properties": { "id": { "type": "string", "minLength": 1, "maxLength": 120 }, "name": { "type": "string", "minLength": 1, "maxLength": 160 }, "isDefault": { "type": "boolean" }, "supportedWidths": { "type": "array", "uniqueItems": true, "items": { "enum": ["58mm", "80mm"] } } } },
+    "printerInfo": { "type": "object", "additionalProperties": false, "required": ["id", "name", "isDefault", "supportedWidths"], "properties": { "id": { "type": "string", "minLength": 1, "maxLength": 120 }, "name": { "type": "string", "minLength": 1, "maxLength": 160 }, "isDefault": { "type": "boolean" }, "supportedWidths": { "type": "array", "uniqueItems": true, "items": { "enum": ["58mm", "80mm"] } }, "connectionType": { "enum": ["usb", "network", "unknown"] }, "dpi": { "type": "integer", "minimum": 72, "maximum": 1200 }, "cutModes": { "type": "array", "uniqueItems": true, "items": { "enum": ["none", "full", "partial"] } } } },
     "printerStatus": { "type": "object", "additionalProperties": false, "required": ["printerId", "state"], "properties": { "printerId": { "type": "string" }, "state": { "enum": ["ready", "offline", "out_of_paper", "cover_open", "busy", "error", "unavailable"] }, "message": { "type": "string", "maxLength": 240 } } },
-    "printJobResult": { "type": "object", "additionalProperties": false, "required": ["printJobId", "status", "acceptedAt"], "properties": { "printJobId": { "type": "string", "format": "uuid" }, "status": { "enum": ["accepted", "completed", "failed"] }, "acceptedAt": { "type": "string", "format": "date-time" }, "completedAt": { "type": "string", "format": "date-time" }, "errorCode": { "type": "string", "maxLength": 80 } } },
+    "printJobResult": { "type": "object", "additionalProperties": false, "required": ["printJobId", "status", "acceptedAt"], "properties": { "printJobId": { "type": "string", "format": "uuid" }, "status": { "enum": ["accepted", "completed", "failed", "unknown"] }, "acceptedAt": { "type": "string", "format": "date-time" }, "completedAt": { "type": "string", "format": "date-time" }, "errorCode": { "type": "string", "maxLength": 80 } } },
     "drawerStatus": { "type": "object", "additionalProperties": false, "required": ["state"], "properties": { "state": { "enum": ["available", "unavailable", "open", "closed", "unknown"] }, "message": { "type": "string", "maxLength": 240 } } },
-    "drawerResult": { "type": "object", "additionalProperties": false, "required": ["actionId", "status", "reasonCode", "performedAt"], "properties": { "actionId": { "type": "string", "format": "uuid" }, "status": { "enum": ["opened", "rejected"] }, "reasonCode": { "enum": ["cash_payment", "cash_deposit", "cash_withdrawal", "cash_opening", "cash_closing", "supervisor_override"] }, "performedAt": { "type": "string", "format": "date-time" } } },
-    "deviceProfile": { "type": "object", "additionalProperties": false, "required": ["deviceId", "displayName", "platform", "settingsWritable"], "properties": { "deviceId": { "type": "string", "minLength": 1, "maxLength": 120 }, "displayName": { "type": "string", "minLength": 1, "maxLength": 160 }, "platform": { "enum": ["browser", "mock-linux", "macos"] }, "settingsWritable": { "type": "boolean" } } }
+    "drawerResult": { "type": "object", "additionalProperties": false, "required": ["actionId", "status", "reasonCode", "performedAt"], "properties": { "actionId": { "type": "string", "format": "uuid" }, "status": { "enum": ["opened", "pulse_sent", "rejected"] }, "reasonCode": { "enum": ["cash_payment", "cash_deposit", "cash_withdrawal", "cash_opening", "cash_closing", "supervisor_override"] }, "performedAt": { "type": "string", "format": "date-time" } } },
+    "ticketLogoMetadata": { "type": "object", "additionalProperties": false, "required": ["assetId", "logicalName", "width", "height", "fileSize", "sha256", "updatedAt", "status", "previewURL"], "properties": { "assetId": { "const": "ticket-logo" }, "logicalName": { "type": "string", "minLength": 1, "maxLength": 120 }, "width": { "type": "integer", "minimum": 1, "maximum": 4096 }, "height": { "type": "integer", "minimum": 1, "maximum": 4096 }, "fileSize": { "type": "integer", "minimum": 1, "maximum": 5242880 }, "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }, "updatedAt": { "type": "string", "format": "date-time" }, "status": { "const": "ready" }, "previewURL": { "type": "string", "pattern": "^apollo-reception-asset://ticket-logo\\?rev=[a-f0-9]{64}$" } } },
+    "ticketDeviceSettings": { "type": "object", "additionalProperties": false, "required": ["width", "cutMode", "logoEnabled", "logoAlignment"], "properties": { "width": { "enum": ["58mm", "80mm"] }, "cutMode": { "enum": ["none", "full", "partial"] }, "logoEnabled": { "type": "boolean" }, "logoAlignment": { "enum": ["left", "center", "right"] }, "logo": { "$ref": "#/definitions/ticketLogoMetadata" } } },
+    "deviceProfileUpdate": { "type": "object", "additionalProperties": false, "properties": { "printerId": { "type": "string", "minLength": 1, "maxLength": 120 }, "width": { "enum": ["58mm", "80mm"] }, "cutMode": { "enum": ["none", "full", "partial"] }, "logoEnabled": { "type": "boolean" }, "logoAlignment": { "enum": ["left", "center", "right"] } } },
+    "deviceProfile": { "type": "object", "additionalProperties": false, "required": ["deviceId", "displayName", "platform", "settingsWritable"], "properties": { "deviceId": { "type": "string", "minLength": 1, "maxLength": 120 }, "displayName": { "type": "string", "minLength": 1, "maxLength": 160 }, "platform": { "enum": ["browser", "mock-linux", "macos"] }, "settingsWritable": { "type": "boolean" }, "selectedPrinterId": { "type": "string", "minLength": 1, "maxLength": 120 }, "ticket": { "$ref": "#/definitions/ticketDeviceSettings" }, "diagnosticDrawerEnabled": { "type": "boolean" } } }
   },
   "oneOf": [
     { "$ref": "#/definitions/requests" },

@@ -26,6 +26,7 @@ struct ReceptionWebView: NSViewRepresentable {
             in: .page
         ))
         webConfiguration.userContentController = contentController
+        webConfiguration.setURLSchemeHandler(TicketLogoURLSchemeHandler(), forURLScheme: "apollo-reception-asset")
 
         let webView = WKWebView(frame: .zero, configuration: webConfiguration)
         webView.navigationDelegate = context.coordinator

@@ -1,6 +1,7 @@
 import type {
   DesktopCapabilities,
   DeviceProfile,
+  DeviceProfileUpdate,
   DrawerResult,
   DrawerStatus,
   OpenDrawerRequest,
@@ -9,6 +10,7 @@ import type {
   PrintJobRequest,
   PrintJobResult,
   PrintOptions,
+  TicketLogoMetadata,
 } from '@apollo/bridge-contract';
 
 export interface ApolloDesktopBridge {
@@ -22,4 +24,7 @@ export interface ApolloDesktopBridge {
   getDrawerStatus(): Promise<DrawerStatus>;
   openDrawer(request: OpenDrawerRequest): Promise<DrawerResult>;
   getDeviceProfile(): Promise<DeviceProfile>;
+  updateDeviceProfile(update: DeviceProfileUpdate): Promise<DeviceProfile>;
+  selectTicketLogo(): Promise<TicketLogoMetadata>;
+  removeTicketLogo(): Promise<{ removed: boolean }>;
 }

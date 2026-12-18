@@ -42,4 +42,12 @@ describe('receipt core', () => {
     expect(html).toContain('&lt;img');
     expect(html).not.toContain('<img');
   });
+
+  it('uses a logical ticket logo asset id without embedding image data', () => {
+    const document = syntheticReceipt('voucher');
+    document.facility.logoReference = 'ticket-logo';
+    expect(validateReceiptDocument(document)).toEqual({ valid: true });
+    expect(JSON.stringify(document)).not.toContain('base64');
+    expect(JSON.stringify(document)).not.toContain('data:image');
+  });
 });

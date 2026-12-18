@@ -40,6 +40,37 @@ defaults write dev.romeruu.apollo-reception APOLLO_OIDC_ORIGINS -string https://
 
 Development, staging, and production require HTTPS. Only the `local` environment accepts HTTP, and only for `localhost`, `127.0.0.1`, or `::1`. There is no production default.
 
+### Offline local diagnostics
+
+`APOLLO_LOCAL_DIAGNOSTICS=1` starts a native diagnostic screen without loading
+`APOLLO_BASE_URL`, creating a `WKWebView`, or contacting an Apollo server. The
+screen renders a synthetic 80 mm ticket preview locally. It never prints on
+launch and exposes no cash-drawer action.
+
+Physical printing remains independently gated by
+`APOLLO_ENABLE_POS_HARDWARE=1`. When both opt-ins are present, the diagnostic
+screen offers a confirmation-protected action for exactly one synthetic copy,
+80 mm, with `cutMode=none`. CUPS can still reject the action when the dedicated
+Apollo queue is disabled.
+
+Apollo also fails closed whenever the Altos application
+(`com.alto.pluton`) is running. Both applications reach the same physical USB
+printer through independent paths, and CUPS completion does not prove that the
+printer has mechanically drained its receive buffer. A physical Apollo test
+therefore requires an exclusive maintenance window with Altos fully closed;
+Altos must not be reopened until the complete Apollo ticket and final paper
+feed are physically visible.
+
+The no-cut diagnostic job advances ten blank lines after the final footer so
+the operator can see the complete ticket and a clear tear margin before any
+manual cut. CUPS acceptance or completion is never presented as physical
+completion.
+
+The receipt rasterizer explicitly maps AppKit's drawing coordinates into a
+top-left logical bitmap before packing `GS v 0` rows. An asymmetric glyph test
+guards both vertical order and left-to-right orientation so mirrored output is
+detected before another physical print.
+
 ## Navigation and OIDC behavior
 
 - The exact Apollo origin and exact configured OIDC origins stay inside WKWebView.

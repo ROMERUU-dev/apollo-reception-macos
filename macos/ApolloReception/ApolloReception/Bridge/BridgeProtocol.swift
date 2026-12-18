@@ -18,6 +18,9 @@ enum BridgeCommand: String, CaseIterable {
     case drawerStatus = "drawer.status"
     case drawerOpen = "drawer.open"
     case deviceGetProfile = "device.getProfile"
+    case deviceUpdateProfile = "device.updateProfile"
+    case deviceSelectTicketLogo = "device.selectTicketLogo"
+    case deviceRemoveTicketLogo = "device.removeTicketLogo"
 
     var capabilityName: String? {
         switch self {
@@ -25,7 +28,7 @@ enum BridgeCommand: String, CaseIterable {
             return "printing"
         case .drawerStatus, .drawerOpen:
             return "cashDrawer"
-        case .deviceGetProfile:
+        case .deviceGetProfile, .deviceUpdateProfile, .deviceSelectTicketLogo, .deviceRemoveTicketLogo:
             return "deviceSettings"
         case .getVersion, .getCapabilities, .ping:
             return nil

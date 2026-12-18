@@ -17,6 +17,10 @@ enum BridgeErrorCode: String, CaseIterable {
     case drawerUnavailable = "DRAWER_UNAVAILABLE"
     case drawerUnauthorized = "DRAWER_UNAUTHORIZED"
     case duplicateAction = "DUPLICATE_ACTION"
+    case assetInvalid = "ASSET_INVALID"
+    case assetTooLarge = "ASSET_TOO_LARGE"
+    case deviceSettingsUnavailable = "DEVICE_SETTINGS_UNAVAILABLE"
+    case cooldownActive = "COOLDOWN_ACTIVE"
     case internalError = "INTERNAL_ERROR"
 }
 

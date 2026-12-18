@@ -2,9 +2,11 @@ import Foundation
 
 struct BridgeDispatcher {
     private let now: () -> Date
+    private let hardware: HardwareControlling
 
-    init(now: @escaping () -> Date = Date.init) {
+    init(now: @escaping () -> Date = Date.init, hardware: HardwareControlling = HardwareController.shared) {
         self.now = now
+        self.hardware = hardware
     }
 
     func dispatch(_ request: BridgeRequest) throws -> Any {
@@ -18,25 +20,33 @@ struct BridgeDispatcher {
             return [
                 "bridgeVersion": BridgeProtocolV1.version,
                 "platform": "macos",
-                "capabilities": [
-                    "printing": false,
-                    "cashDrawer": false,
-                    "printerStatus": false,
-                    "deviceSettings": false
-                ]
+                "capabilities": hardware.capabilities()
             ]
         case .ping:
             return [
                 "pong": request.payload["nonce"] as? String ?? "",
                 "timestamp": timestamp(now())
             ]
-        case .printerList, .printerStatus, .printerPrintTest, .printerPrintJob,
-             .drawerStatus, .drawerOpen, .deviceGetProfile:
-            let capability = request.command.capabilityName ?? "hardware"
-            throw BridgeError(
-                code: .unsupportedCapability,
-                message: "Capability \(capability) is unavailable in this macOS build."
-            )
+        case .printerList:
+            return try hardware.listPrinters()
+        case .printerStatus:
+            return try hardware.printerStatus(printerId: request.payload["printerId"] as? String)
+        case .printerPrintTest:
+            return try hardware.printTest(options: request.payload)
+        case .printerPrintJob:
+            return try hardware.printJob(payload: request.payload)
+        case .drawerStatus:
+            return try hardware.drawerStatus()
+        case .drawerOpen:
+            return try hardware.openDrawer(payload: request.payload)
+        case .deviceGetProfile:
+            return try hardware.deviceProfile()
+        case .deviceUpdateProfile:
+            return try hardware.updateDeviceProfile(payload: request.payload)
+        case .deviceSelectTicketLogo:
+            return try hardware.selectTicketLogo()
+        case .deviceRemoveTicketLogo:
+            return try hardware.removeTicketLogo()
         }
     }
 

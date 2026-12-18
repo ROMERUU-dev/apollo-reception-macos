@@ -18,27 +18,30 @@ export interface BridgeTransport {
 
 export interface BridgeClientOptions {
   timeoutMs?: number;
+  interactiveTimeoutMs?: number;
   requestIdFactory?: () => string;
   signal?: AbortSignal;
 }
 
 export class JsonBridgeClient implements ApolloDesktopBridge {
   private readonly timeoutMs: number;
+  private readonly interactiveTimeoutMs: number;
   private readonly requestIdFactory: () => string;
 
   constructor(private readonly transport: BridgeTransport, private readonly options: BridgeClientOptions = {}) {
     this.timeoutMs = options.timeoutMs ?? 5_000;
+    this.interactiveTimeoutMs = options.interactiveTimeoutMs ?? 120_000;
     this.requestIdFactory = options.requestIdFactory ?? (() => crypto.randomUUID());
   }
 
-  private async call<C extends BridgeCommand>(command: C, payload: BridgePayloadMap[C]): Promise<BridgeResultMap[C]> {
+  private async call<C extends BridgeCommand>(command: C, payload: BridgePayloadMap[C], timeoutMs = this.timeoutMs): Promise<BridgeResultMap[C]> {
     const request = validateBridgeRequest({ version: 1, requestId: this.requestIdFactory(), command, payload }) as BridgeRequest<C>;
     const controller = new AbortController();
     const abortPromise = new Promise<never>((_, reject) => controller.signal.addEventListener('abort', () => {
       const code = this.options.signal?.aborted ? 'CANCELLED' : 'TIMEOUT';
-      reject(new DesktopBridgeError(code, code === 'TIMEOUT' ? `Bridge request timed out after ${this.timeoutMs} ms.` : 'Bridge request was cancelled.'));
+      reject(new DesktopBridgeError(code, code === 'TIMEOUT' ? `Bridge request timed out after ${timeoutMs} ms.` : 'Bridge request was cancelled.'));
     }, { once: true }));
-    const timeout = setTimeout(() => controller.abort(new Error('timeout')), this.timeoutMs);
+    const timeout = setTimeout(() => controller.abort(new Error('timeout')), timeoutMs);
     const abort = () => controller.abort(this.options.signal?.reason ?? new Error('cancelled'));
     this.options.signal?.addEventListener('abort', abort, { once: true });
     if (this.options.signal?.aborted) abort();
@@ -71,6 +74,9 @@ export class JsonBridgeClient implements ApolloDesktopBridge {
   getDrawerStatus() { return this.call('drawer.status', {}); }
   openDrawer(request: BridgePayloadMap['drawer.open']) { return this.call('drawer.open', request); }
   getDeviceProfile() { return this.call('device.getProfile', {}); }
+  updateDeviceProfile(update: BridgePayloadMap['device.updateProfile']) { return this.call('device.updateProfile', update); }
+  selectTicketLogo() { return this.call('device.selectTicketLogo', {}, this.interactiveTimeoutMs); }
+  removeTicketLogo() { return this.call('device.removeTicketLogo', {}); }
 }
 
 export { BRIDGE_PROTOCOL };
