@@ -124,7 +124,11 @@ struct ReceiptRasterizer {
         let pixelsWide = width.printableDots
         let horizontalMargin = 12
         let lineHeight: CGFloat = width == .mm80 ? 30 : 26
-        let fontSize: CGFloat = width == .mm80 ? 21 : 18
+        let fontSize = Self.fittedFontSize(
+            columns: width.previewColumns,
+            availableWidth: CGFloat(pixelsWide - horizontalMargin * 2),
+            preferred: width == .mm80 ? 21 : 18
+        )
         var logo: NSImage?
         var logoRect = NSRect.zero
         if let logoURL, let loaded = NSImage(contentsOf: logoURL), loaded.size.width > 0, loaded.size.height > 0 {
@@ -162,7 +166,7 @@ struct ReceiptRasterizer {
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = graphics
             graphics.imageInterpolation = .high
-            logo?.draw(in: logoRect, from: .zero, operation: .sourceOver, fraction: 1)
+            logo?.draw(in: logoRect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
             let attributes: [NSAttributedString.Key: Any] = [
                 .font: NSFont.monospacedSystemFont(ofSize: fontSize, weight: .regular),
                 .foregroundColor: NSColor.black
@@ -199,6 +203,15 @@ struct ReceiptRasterizer {
         return NSGraphicsContext(cgContext: context, flipped: true)
     }
 
+    /// Largest monospaced font size, up to `preferred`, whose `columns` glyphs fit in `availableWidth`.
+    static func fittedFontSize(columns: Int, availableWidth: CGFloat, preferred: CGFloat) -> CGFloat {
+        let reference: CGFloat = 100
+        let font = NSFont.monospacedSystemFont(ofSize: reference, weight: .regular)
+        let advance = NSString(string: "0").size(withAttributes: [.font: font]).width / reference
+        guard advance > 0, columns > 0 else { return preferred }
+        return min(preferred, floor(availableWidth / (CGFloat(columns) * advance) * 10) / 10)
+    }
+
     static func scaledLogoSize(original: NSSize, maximumWidth: CGFloat, maximumHeight: CGFloat) -> NSSize {
         guard original.width > 0, original.height > 0 else { return .zero }
         let scale = min(1, maximumWidth / original.width, maximumHeight / original.height)
@@ -215,7 +228,7 @@ struct ReceiptRasterizer {
         output.append(String(repeating: "-", count: columns))
         output.append((document["kind"] as? String ?? "voucher").replacingOccurrences(of: "_", with: " ").uppercased())
         if let reference = document["reference"] as? String { output.append(contentsOf: wrap("Documento: \(reference)", columns: columns)) }
-        if let issuedAt = document["issuedAt"] as? String { output.append(contentsOf: wrap("Fecha: \(issuedAt)", columns: columns)) }
+        if let issuedAt = document["issuedAt"] as? String { output.append(contentsOf: wrap("Fecha: \(Self.localDate(issuedAt))", columns: columns)) }
         if let lines = document["lines"] as? [[String: Any]] {
             for line in lines {
                 let quantity = line["quantity"] as? String ?? "1"
@@ -239,6 +252,19 @@ struct ReceiptRasterizer {
             values.forEach { appendCentered($0, to: &output, columns: columns) }
         }
         return output
+    }
+
+    /// Prints ISO-8601 timestamps as local "dd/MM/yyyy HH:mm"; leaves anything else untouched.
+    static func localDate(_ value: String, timeZone: TimeZone = .current) -> String {
+        let parser = ISO8601DateFormatter()
+        parser.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let date = parser.date(from: value) ?? ISO8601DateFormatter().date(from: value)
+        guard let date else { return value }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "es_MX")
+        formatter.timeZone = timeZone
+        formatter.dateFormat = "dd/MM/yyyy HH:mm"
+        return formatter.string(from: date)
     }
 
     private func money(_ value: [String: Any]) -> String {

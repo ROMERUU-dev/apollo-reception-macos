@@ -320,6 +320,67 @@ private final class RecordingPrinter: PrinterAdapter {
     func submitDrawerPulse(actionID: String) throws -> Int { drawerSubmissions += 1; return drawerSubmissions }
 }
 
+final class ReceiptRasterLayoutTests: XCTestCase {
+    private func ink(_ bitmap: ReceiptBitmap, x: Int, y: Int) -> Bool {
+        let byte = bitmap.packedMonochromeData[y * (bitmap.width / 8) + x / 8]
+        return byte & UInt8(0x80 >> (x % 8)) != 0
+    }
+
+    func testFullWidthTextFitsInsidePrintableArea() throws {
+        for width in [ReceiptPaperWidth.mm80, .mm58] {
+            let available = CGFloat(width.printableDots - 24)
+            let size = ReceiptRasterizer.fittedFontSize(columns: width.previewColumns, availableWidth: available, preferred: 21)
+            let font = NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
+            let line = String(repeating: "0", count: width.previewColumns)
+            XCTAssertLessThanOrEqual(NSString(string: line).size(withAttributes: [.font: font]).width, available)
+            XCTAssertGreaterThanOrEqual(size, 15)
+        }
+    }
+
+    func testRightAlignedAmountEndsInsideRightMargin() throws {
+        let money: [String: Any] = ["currency": "MXN", "amount": "100.00"]
+        let bitmap = try ReceiptRasterizer().rasterize(
+            document: ["subtotal": money], width: .mm80, logoURL: nil, logoAlignment: .center
+        )
+        var rightInk = false
+        var marginInk = false
+        for y in 0..<bitmap.height {
+            for x in 500..<564 where ink(bitmap, x: x, y: y) { rightInk = true }
+            for x in 566..<576 where ink(bitmap, x: x, y: y) { marginInk = true }
+        }
+        XCTAssertTrue(rightInk, "Amount should reach the right side of the receipt.")
+        XCTAssertFalse(marginInk, "Text must not run into the right margin.")
+    }
+
+    func testIssuedAtPrintsAsLocalTime() {
+        let hermosillo = TimeZone(identifier: "America/Hermosillo")!
+        XCTAssertEqual(ReceiptRasterizer.localDate("2026-12-18T21:07:51.298Z", timeZone: hermosillo), "18/12/2026 14:07")
+        XCTAssertEqual(ReceiptRasterizer.localDate("2026-12-18T21:07:51Z", timeZone: hermosillo), "18/12/2026 14:07")
+        XCTAssertEqual(ReceiptRasterizer.localDate("not a date"), "not a date")
+    }
+
+    func testLogoIsNotUpsideDown() throws {
+        let side = 40
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8,
+            samplesPerPixel: 1, hasAlpha: false, isPlanar: false, colorSpaceName: .deviceWhite,
+            bytesPerRow: side, bitsPerPixel: 8
+        )!
+        let pixels = rep.bitmapData!
+        for y in 0..<side {
+            for x in 0..<side { pixels[y * side + x] = y < side / 2 ? 0 : 255 }
+        }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("logo-\(UUID().uuidString).png")
+        try rep.representation(using: .png, properties: [:])!.write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let bitmap = try ReceiptRasterizer().rasterize(document: [:], width: .mm80, logoURL: url, logoAlignment: .center)
+        // Logo is drawn at y = 12..52, centered at x = 288. Top half of the source is black.
+        XCTAssertTrue(ink(bitmap, x: 288, y: 16), "Top of logo must print at the top.")
+        XCTAssertFalse(ink(bitmap, x: 288, y: 48), "Bottom of logo must print at the bottom.")
+    }
+}
+
 /// Physical bring-up on the reception iMac. Skipped unless run with
 /// `TEST_RUNNER_APOLLO_PHYSICAL_POS=print` or `=drawer` so CI and normal runs never touch hardware.
 final class PhysicalPOSBringUpTests: XCTestCase {
