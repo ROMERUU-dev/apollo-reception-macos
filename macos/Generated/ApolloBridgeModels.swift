@@ -77,6 +77,9 @@ public enum BridgeCommand: String, Codable, Sendable {
     case drawerStatus = "drawer.status"
     case drawerOpen = "drawer.open"
     case deviceGetProfile = "device.getProfile"
+    case deviceUpdateProfile = "device.updateProfile"
+    case deviceSelectTicketLogo = "device.selectTicketLogo"
+    case deviceRemoveTicketLogo = "device.removeTicketLogo"
 }
 
 public enum BridgeErrorCode: String, Codable, Sendable {
@@ -96,6 +99,10 @@ public enum BridgeErrorCode: String, Codable, Sendable {
     case drawerUnavailable = "DRAWER_UNAVAILABLE"
     case drawerUnauthorized = "DRAWER_UNAUTHORIZED"
     case duplicateAction = "DUPLICATE_ACTION"
+    case assetInvalid = "ASSET_INVALID"
+    case assetTooLarge = "ASSET_TOO_LARGE"
+    case deviceSettingsUnavailable = "DEVICE_SETTINGS_UNAVAILABLE"
+    case cooldownActive = "COOLDOWN_ACTIVE"
     case internalError = "INTERNAL_ERROR"
 }
 
@@ -119,6 +126,7 @@ public enum PrintJobStatus: String, Codable, Sendable {
     case accepted
     case completed
     case failed
+    case unknown
 }
 
 public enum DrawerState: String, Codable, Sendable {
@@ -131,6 +139,7 @@ public enum DrawerState: String, Codable, Sendable {
 
 public enum DrawerActionStatus: String, Codable, Sendable {
     case opened
+    case pulseSent = "pulse_sent"
     case rejected
 }
 
@@ -146,6 +155,24 @@ public enum DrawerReasonCode: String, Codable, Sendable {
 public enum ReceiptWidth: String, Codable, Sendable {
     case _58mm = "58mm"
     case _80mm = "80mm"
+}
+
+public enum ReceiptCutMode: String, Codable, Sendable {
+    case none
+    case full
+    case partial
+}
+
+public enum PrinterConnectionType: String, Codable, Sendable {
+    case usb
+    case network
+    case unknown
+}
+
+public enum TicketLogoAlignment: String, Codable, Sendable {
+    case left
+    case center
+    case right
 }
 
 public enum ReceiptKind: String, Codable, Sendable {
@@ -320,11 +347,13 @@ public struct PrintOptions: Codable, Sendable {
     public let printerId: String?
     public let copies: Int?
     public let width: ReceiptWidth?
+    public let cutMode: ReceiptCutMode?
 
-    public init(printerId: String? = nil, copies: Int? = nil, width: ReceiptWidth? = nil) {
+    public init(printerId: String? = nil, copies: Int? = nil, width: ReceiptWidth? = nil, cutMode: ReceiptCutMode? = nil) {
         self.printerId = printerId
         self.copies = copies
         self.width = width
+        self.cutMode = cutMode
     }
 }
 
@@ -359,12 +388,18 @@ public struct PrinterInfo: Codable, Sendable {
     public let name: String
     public let isDefault: Bool
     public let supportedWidths: [ReceiptWidth]
+    public let connectionType: PrinterConnectionType?
+    public let dpi: Int?
+    public let cutModes: [ReceiptCutMode]?
 
-    public init(id: String, name: String, isDefault: Bool, supportedWidths: [ReceiptWidth]) {
+    public init(id: String, name: String, isDefault: Bool, supportedWidths: [ReceiptWidth], connectionType: PrinterConnectionType? = nil, dpi: Int? = nil, cutModes: [ReceiptCutMode]? = nil) {
         self.id = id
         self.name = name
         self.isDefault = isDefault
         self.supportedWidths = supportedWidths
+        self.connectionType = connectionType
+        self.dpi = dpi
+        self.cutModes = cutModes
     }
 }
 
@@ -425,12 +460,74 @@ public struct DeviceProfile: Codable, Sendable {
     public let displayName: String
     public let platform: BridgePlatform
     public let settingsWritable: Bool
+    public let selectedPrinterId: String?
+    public let ticket: TicketDeviceSettings?
+    public let diagnosticDrawerEnabled: Bool?
 
-    public init(deviceId: String, displayName: String, platform: BridgePlatform, settingsWritable: Bool) {
+    public init(deviceId: String, displayName: String, platform: BridgePlatform, settingsWritable: Bool, selectedPrinterId: String? = nil, ticket: TicketDeviceSettings? = nil, diagnosticDrawerEnabled: Bool? = nil) {
         self.deviceId = deviceId
         self.displayName = displayName
         self.platform = platform
         self.settingsWritable = settingsWritable
+        self.selectedPrinterId = selectedPrinterId
+        self.ticket = ticket
+        self.diagnosticDrawerEnabled = diagnosticDrawerEnabled
+    }
+}
+
+public struct TicketLogoMetadata: Codable, Sendable {
+    public let assetId: String
+    public let logicalName: String
+    public let width: Int
+    public let height: Int
+    public let fileSize: Int
+    public let sha256: String
+    public let updatedAt: String
+    public let status: String
+    public let previewURL: String
+
+    public init(assetId: String, logicalName: String, width: Int, height: Int, fileSize: Int, sha256: String, updatedAt: String, status: String, previewURL: String) {
+        self.assetId = assetId
+        self.logicalName = logicalName
+        self.width = width
+        self.height = height
+        self.fileSize = fileSize
+        self.sha256 = sha256
+        self.updatedAt = updatedAt
+        self.status = status
+        self.previewURL = previewURL
+    }
+}
+
+public struct TicketDeviceSettings: Codable, Sendable {
+    public let width: ReceiptWidth
+    public let cutMode: ReceiptCutMode
+    public let logoEnabled: Bool
+    public let logoAlignment: TicketLogoAlignment
+    public let logo: TicketLogoMetadata?
+
+    public init(width: ReceiptWidth, cutMode: ReceiptCutMode, logoEnabled: Bool, logoAlignment: TicketLogoAlignment, logo: TicketLogoMetadata? = nil) {
+        self.width = width
+        self.cutMode = cutMode
+        self.logoEnabled = logoEnabled
+        self.logoAlignment = logoAlignment
+        self.logo = logo
+    }
+}
+
+public struct DeviceProfileUpdate: Codable, Sendable {
+    public let printerId: String?
+    public let width: ReceiptWidth?
+    public let cutMode: ReceiptCutMode?
+    public let logoEnabled: Bool?
+    public let logoAlignment: TicketLogoAlignment?
+
+    public init(printerId: String? = nil, width: ReceiptWidth? = nil, cutMode: ReceiptCutMode? = nil, logoEnabled: Bool? = nil, logoAlignment: TicketLogoAlignment? = nil) {
+        self.printerId = printerId
+        self.width = width
+        self.cutMode = cutMode
+        self.logoEnabled = logoEnabled
+        self.logoAlignment = logoAlignment
     }
 }
 

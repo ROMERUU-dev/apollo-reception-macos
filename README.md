@@ -57,7 +57,7 @@ See [Apollo integration](docs/apollo-integration.md) for the adoption boundary. 
 
 The real Xcode project, configuration model, navigation/origin policies, Swift bridge, tests, and CLI build commands live under `macos/ApolloReception`. See [macOS native shell](docs/macos-native-shell.md).
 
-Only bridge introspection is enabled. Printing, printer status, drawer control, and device settings remain unavailable and are reported as such.
+Printing, printer status, device settings, and ticket-logo branding are routed to the native EC Line EC-PM-80320 adapter through a raw CUPS queue named `Apollo_EC_PM_80320` (see [ADR 0002](docs/adr/0002-ec-line-physical-pos-adapter.md)). Print results report `accepted`, never proof of paper output. The cash drawer only reports `pulse_sent` (never physical `open`); its status stays `unknown`, and the diagnostic pulse is Debug-only with explicit local opt-in. Release drawer control stays denied until a backend Hardware Action Grant exists. Physical printing on the reception iMac is not yet validated.
 
 ## Explicitly not validated
 
