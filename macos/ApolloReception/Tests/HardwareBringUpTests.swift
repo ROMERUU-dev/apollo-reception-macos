@@ -395,6 +395,10 @@ final class PhysicalPOSBringUpTests: XCTestCase {
         guard ProcessInfo.processInfo.environment["APOLLO_PHYSICAL_POS"] == "print" else {
             throw XCTSkip("Physical POS print test not requested.")
         }
+        if let logoPath = ProcessInfo.processInfo.environment["APOLLO_IMPORT_LOGO"] {
+            let imported = try TicketLogoStore.shared.importLogo(from: URL(fileURLWithPath: logoPath))
+            print("PHYSICAL_LOGO_IMPORTED \(imported.logicalName) \(imported.width)x\(imported.height)")
+        }
         let result = try controller().printTest(options: ["copies": 1])
         print("PHYSICAL_PRINT_RESULT \(result)")
         XCTAssertEqual(result["status"] as? String, "accepted")
