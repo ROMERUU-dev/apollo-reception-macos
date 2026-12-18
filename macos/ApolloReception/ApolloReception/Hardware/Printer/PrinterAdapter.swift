@@ -24,8 +24,24 @@ final class CUPSRawSpooler: RawPrintSpooling {
     ) -> Int32
     private typealias CupsFreeOptions = @convention(c) (Int32, UnsafeMutableRawPointer?) -> Void
 
+    private typealias CupsGetNamedDest = @convention(c) (
+        UnsafeMutableRawPointer?, UnsafePointer<CChar>, UnsafePointer<CChar>?
+    ) -> UnsafeMutableRawPointer?
+    private typealias CupsFreeDests = @convention(c) (Int32, UnsafeMutableRawPointer?) -> Void
+
+    /// Looks the queue up by its CUPS name. `NSPrinter.printerNames` returns the
+    /// human-readable description (e.g. "Apollo EC Line EC-PM-80320 (raw)"),
+    /// not the queue name, so it cannot be used for this check.
     func queueExists(_ queue: String) -> Bool {
-        NSPrinter.printerNames.contains(queue)
+        guard let handle = dlopen("/usr/lib/libcups.2.dylib", RTLD_NOW | RTLD_LOCAL) else { return false }
+        defer { dlclose(handle) }
+        guard let getSymbol = dlsym(handle, "cupsGetNamedDest"),
+              let freeSymbol = dlsym(handle, "cupsFreeDests") else { return false }
+        let getNamedDest = unsafeBitCast(getSymbol, to: CupsGetNamedDest.self)
+        let freeDests = unsafeBitCast(freeSymbol, to: CupsFreeDests.self)
+        guard let dest = queue.withCString({ getNamedDest(nil, $0, nil) }) else { return false }
+        freeDests(1, dest)
+        return true
     }
 
     func submit(data: Data, queue: String, jobName: String) throws -> Int {

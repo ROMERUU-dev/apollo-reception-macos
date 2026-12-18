@@ -319,3 +319,36 @@ private final class RecordingPrinter: PrinterAdapter {
     func submit(document: [String: Any], preferences: LocalDevicePreferences, copies: Int, printJobID: String) throws -> Int { printSubmissions += 1; return printSubmissions }
     func submitDrawerPulse(actionID: String) throws -> Int { drawerSubmissions += 1; return drawerSubmissions }
 }
+
+/// Physical bring-up on the reception iMac. Skipped unless run with
+/// `TEST_RUNNER_APOLLO_PHYSICAL_POS=print` or `=drawer` so CI and normal runs never touch hardware.
+final class PhysicalPOSBringUpTests: XCTestCase {
+    private func controller() throws -> HardwareController {
+        HardwareController(
+            environment: ["APOLLO_ENABLE_POS_HARDWARE": "1", "APOLLO_ENABLE_DRAWER_DIAGNOSTICS": "1"],
+            conflictingApplicationRunning: { false }
+        )
+    }
+
+    func testPhysicalPrintTestReceipt() throws {
+        guard ProcessInfo.processInfo.environment["APOLLO_PHYSICAL_POS"] == "print" else {
+            throw XCTSkip("Physical POS print test not requested.")
+        }
+        let result = try controller().printTest(options: ["copies": 1])
+        print("PHYSICAL_PRINT_RESULT \(result)")
+        XCTAssertEqual(result["status"] as? String, "accepted")
+    }
+
+    func testPhysicalDrawerPulse() throws {
+        guard ProcessInfo.processInfo.environment["APOLLO_PHYSICAL_POS"] == "drawer" else {
+            throw XCTSkip("Physical POS drawer test not requested.")
+        }
+        let result = try controller().openDrawer(payload: [
+            "actionId": UUID().uuidString,
+            "authorizationGrant": PrinterDrivenDrawerAdapter.diagnosticGrant,
+            "reasonCode": "supervisor_override"
+        ])
+        print("PHYSICAL_DRAWER_RESULT \(result)")
+        XCTAssertEqual(result["status"] as? String, "pulse_sent")
+    }
+}
