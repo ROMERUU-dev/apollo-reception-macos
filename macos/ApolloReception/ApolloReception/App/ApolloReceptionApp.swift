@@ -12,6 +12,14 @@ struct ApolloReceptionApp: App {
                 .background(WindowFiller())
         }
         .defaultSize(width: 1200, height: 800)
+        .commands {
+            CommandGroup(replacing: .printItem) {
+                Button("Imprimir…") {
+                    NotificationCenter.default.post(name: .apolloPrintKeyWindow, object: nil)
+                }
+                .keyboardShortcut("p", modifiers: .command)
+            }
+        }
     }
 }
 

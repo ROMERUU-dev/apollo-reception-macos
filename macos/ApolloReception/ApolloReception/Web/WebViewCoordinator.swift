@@ -1,6 +1,12 @@
 import AppKit
+import PDFKit
 import UniformTypeIdentifiers
 @preconcurrency import WebKit
+
+extension Notification.Name {
+    /// ⌘P from the app menu: print the page in the key window (list, viewer or a print sheet).
+    static let apolloPrintKeyWindow = Notification.Name("apolloPrintKeyWindow")
+}
 
 @MainActor
 final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
@@ -12,10 +18,15 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
     var lastReloadGeneration = 0
     /// Windows opened by the portal with `window.open` (e.g. the study viewer). Kept alive here.
     private var childWindows: [NSWindow] = []
+    /// Viewer windows opened from the main portal window (the list). Only one is kept: opening
+    /// another study replaces it, so studies don't pile up as windows.
+    private var viewerWindows: [NSWindow] = []
 
     init(configuration: AppConfiguration, appState: AppState) {
         navigationPolicy = NavigationPolicy(origins: OriginPolicy(configuration: configuration))
         self.appState = appState
+        super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(printKeyWindow), name: .apolloPrintKeyWindow, object: nil)
     }
 
     func webView(
@@ -127,21 +138,137 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
                 return nil
             }
         }
+        // "Solo el reporte" in the station app: print the report PDF natively instead of opening it.
+        if let url, url.path.hasSuffix("/report.pdf"),
+           URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains(where: { $0.name == "print" && $0.value == "1" }) == true {
+            printReportPDF(url, from: webView)
+            return nil
+        }
+
+        let openedFromList = webView === self.webView
         let child = AutoScalingWebView(frame: .zero, configuration: configuration)
         child.navigationDelegate = self
         child.uiDelegate = self
         child.allowsBackForwardNavigationGestures = false
-        let screenFrame = (webView.window?.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1400, height: 900)
-        let window = NSWindow(contentRect: screenFrame, styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.title = "Belstrel PACS · Visor"
+        let ownScreen = webView.window?.screen ?? NSScreen.main
+        // The list lives on one screen (the side one); the viewer goes to the other one, preferring
+        // the iMac's own display. Popups opened from the viewer (print sheets) stay on its screen.
+        let screen = openedFromList ? Self.viewerScreen(listScreen: ownScreen) : ownScreen
+        let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1400, height: 900)
+        var frame = visible
+        if let w = windowFeatures.width?.doubleValue, let h = windowFeatures.height?.doubleValue, !openedFromList {
+            let size = NSSize(width: min(w, visible.width), height: min(h, visible.height))
+            frame = NSRect(x: visible.midX - size.width / 2, y: visible.midY - size.height / 2, width: size.width, height: size.height)
+        }
+        let window = NSWindow(contentRect: frame, styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+        window.title = openedFromList ? "Belstrel PACS · Visor" : "Belstrel PACS"
         window.isReleasedWhenClosed = false
         window.collectionBehavior.insert(.fullScreenPrimary)
         window.contentView = child
-        window.setFrame(screenFrame, display: true)
+        window.setFrame(frame, display: true)
+        if openedFromList {
+            viewerWindows.forEach { $0.close() }
+            viewerWindows = [window]
+        }
         window.makeKeyAndOrderFront(nil)
         childWindows.append(window)
         NotificationCenter.default.addObserver(self, selector: #selector(childWindowWillClose(_:)), name: NSWindow.willCloseNotification, object: window)
         return child
+    }
+
+    /// Any screen but the list's: the built-in display first (the iMac), then the primary one.
+    static func viewerScreen(listScreen: NSScreen?) -> NSScreen? {
+        let others = NSScreen.screens.filter { $0 != listScreen }
+        guard !others.isEmpty else { return listScreen }
+        func isBuiltIn(_ screen: NSScreen) -> Bool {
+            guard let id = screen.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber else { return false }
+            return CGDisplayIsBuiltin(CGDirectDisplayID(id.uint32Value)) != 0
+        }
+        return others.first(where: isBuiltIn) ?? others.first(where: { $0 == NSScreen.screens.first }) ?? others.first
+    }
+
+    // MARK: Printing
+
+    /// `window.print()` reaches a WKWebView's UI delegate on macOS only through WebKit's private
+    /// delegate selectors; without them it does nothing. Print the page with its print CSS.
+    @objc(_webView:printFrame:)
+    func _webView(_ webView: WKWebView, printFrame frame: AnyObject) {
+        runPrint(webView)
+    }
+
+    @objc(_webView:printFrame:pdfFirstPageSize:completionHandler:)
+    func _webView(_ webView: WKWebView, printFrame frame: AnyObject, pdfFirstPageSize: CGSize, completionHandler: @escaping () -> Void) {
+        runPrint(webView)
+        completionHandler()
+    }
+
+    @objc private func printKeyWindow() {
+        guard let key = NSApp.keyWindow else { return }
+        if let web = key.contentView as? WKWebView {
+            runPrint(web)
+        } else if let main = webView, main.window === key {
+            runPrint(main)
+        }
+    }
+
+    static func letterPrintInfo() -> NSPrintInfo {
+        let info = (NSPrintInfo.shared.copy() as? NSPrintInfo) ?? NSPrintInfo()
+        info.paperSize = NSSize(width: 612, height: 792) // carta
+        info.topMargin = 0
+        info.bottomMargin = 0
+        info.leftMargin = 0
+        info.rightMargin = 0
+        info.horizontalPagination = .fit
+        info.verticalPagination = .automatic
+        info.isHorizontallyCentered = true
+        info.isVerticallyCentered = false
+        return info
+    }
+
+    private func runPrint(_ target: WKWebView) {
+        let operation = target.printOperation(with: Self.letterPrintInfo())
+        operation.showsPrintPanel = true
+        operation.showsProgressPanel = true
+        // WKWebView prints blank pages unless the operation's view has a frame.
+        operation.view?.frame = target.bounds
+        if let window = target.window {
+            operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
+        } else {
+            operation.run()
+        }
+    }
+
+    /// Fetch the report PDF with the web view's session cookies and print it with PDFKit, so the
+    /// médico gets the macOS print dialog (the Mac's printer or the recepción Epson) directly.
+    private func printReportPDF(_ url: URL, from webView: WKWebView) {
+        webView.configuration.websiteDataStore.httpCookieStore.getAllCookies { [weak self] cookies in
+            var request = URLRequest(url: url)
+            request.setValue("application/pdf", forHTTPHeaderField: "Accept")
+            let matching = cookies.filter { cookie in
+                guard let host = url.host else { return false }
+                let domain = cookie.domain.hasPrefix(".") ? String(cookie.domain.dropFirst()) : cookie.domain
+                return host == domain || host.hasSuffix("." + domain)
+            }
+            HTTPCookie.requestHeaderFields(with: matching).forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
+            URLSession.shared.dataTask(with: request) { data, response, _ in
+                Task { @MainActor in
+                    guard let self else { return }
+                    let ok = (response as? HTTPURLResponse).map { (200..<300).contains($0.statusCode) } ?? false
+                    guard ok, let data, let document = PDFDocument(data: data),
+                          let operation = document.printOperation(for: Self.letterPrintInfo(), scalingMode: .pageScaleToFit, autoRotate: true)
+                    else {
+                        self.appState.failLoading("No se pudo obtener el reporte para imprimir.")
+                        return
+                    }
+                    operation.showsPrintPanel = true
+                    if let window = webView.window {
+                        operation.runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
+                    } else {
+                        operation.run()
+                    }
+                }
+            }.resume()
+        }
     }
 
     @objc private func childWindowWillClose(_ note: Notification) {
@@ -149,6 +276,7 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: closed)
         (closed.contentView as? WKWebView)?.stopLoading()
         childWindows.removeAll { $0 === closed }
+        viewerWindows.removeAll { $0 === closed }
     }
 
     func webViewDidClose(_ webView: WKWebView) {
