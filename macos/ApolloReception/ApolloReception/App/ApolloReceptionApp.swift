@@ -9,6 +9,7 @@ struct ApolloReceptionApp: App {
         WindowGroup("Belstrel PACS") {
             ContentView(appState: appState)
                 .frame(minWidth: 900, minHeight: 620)
+                .background(WindowFiller())
         }
         .defaultSize(width: 1200, height: 800)
     }
@@ -185,5 +186,28 @@ private extension View {
         padding(8)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
             .padding(12)
+    }
+}
+
+
+/// Reception runs on a dedicated screen: the window opens filling the screen's usable area
+/// (menu bar and Dock stay visible so staff can switch apps). The web content reflows to the
+/// window, and the green button / ⌃⌘F still enter macOS full screen.
+private struct WindowFiller: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        DispatchQueue.main.async { [weak view] in
+            guard let window = view?.window else { return }
+            WindowFiller.fill(window)
+        }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    static func fill(_ window: NSWindow) {
+        window.collectionBehavior.insert(.fullScreenPrimary)
+        guard !window.styleMask.contains(.fullScreen), let screen = window.screen ?? NSScreen.main else { return }
+        window.setFrame(screen.visibleFrame, display: true, animate: false)
     }
 }

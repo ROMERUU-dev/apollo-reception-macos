@@ -28,7 +28,7 @@ struct ReceptionWebView: NSViewRepresentable {
         webConfiguration.userContentController = contentController
         webConfiguration.setURLSchemeHandler(TicketLogoURLSchemeHandler(), forURLScheme: "apollo-reception-asset")
 
-        let webView = WKWebView(frame: .zero, configuration: webConfiguration)
+        let webView = AutoScalingWebView(frame: .zero, configuration: webConfiguration)
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = false

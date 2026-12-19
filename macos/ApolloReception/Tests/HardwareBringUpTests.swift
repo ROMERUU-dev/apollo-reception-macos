@@ -460,3 +460,13 @@ final class PhysicalPOSBringUpTests: XCTestCase {
         XCTAssertEqual(result["status"] as? String, "pulse_sent")
     }
 }
+
+final class AutoScalingWebViewTests: XCTestCase {
+    func testZoomGrowsWithWideWindowsAndIsCapped() {
+        XCTAssertEqual(AutoScalingWebView.zoom(forWidth: 1200), 1)
+        XCTAssertEqual(AutoScalingWebView.zoom(forWidth: 1600), 1)
+        XCTAssertEqual(AutoScalingWebView.zoom(forWidth: 2560), 1.6)
+        XCTAssertEqual(AutoScalingWebView.zoom(forWidth: 2000), 1.25)
+        XCTAssertEqual(AutoScalingWebView.zoom(forWidth: 5120), 1.6)
+    }
+}
