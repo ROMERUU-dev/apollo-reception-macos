@@ -10,6 +10,8 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
     weak var webView: WKWebView?
     var bridgeHandler: BridgeMessageHandler?
     var lastReloadGeneration = 0
+    /// Windows opened by the portal with `window.open` (e.g. the study viewer). Kept alive here.
+    private var childWindows: [NSWindow] = []
 
     init(configuration: AppConfiguration, appState: AppState) {
         navigationPolicy = NavigationPolicy(origins: OriginPolicy(configuration: configuration))
@@ -101,6 +103,56 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         } else {
             panel.begin(completionHandler: finish)
         }
+    }
+
+    /// `window.open` from the portal (the physician opens studies in the viewer this way and keeps
+    /// the opener link for `postMessage`). Same-origin or sign-in pages open in a new app window;
+    /// anything else goes to the default browser.
+    func webView(
+        _ webView: WKWebView,
+        createWebViewWith configuration: WKWebViewConfiguration,
+        for navigationAction: WKNavigationAction,
+        windowFeatures: WKWindowFeatures
+    ) -> WKWebView? {
+        let url = navigationAction.request.url
+        let isBlank = url == nil || url?.absoluteString.isEmpty == true || url?.absoluteString == "about:blank"
+        if !isBlank {
+            switch navigationPolicy.disposition(for: NavigationRequest(url: url, isUserInitiated: true, opensNewWindow: false)) {
+            case .allow, .loadInCurrentWebView: break
+            case .openExternally:
+                if let url { NSWorkspace.shared.open(url) }
+                return nil
+            case .block:
+                appState.noteBlockedNavigation(url)
+                return nil
+            }
+        }
+        let child = AutoScalingWebView(frame: .zero, configuration: configuration)
+        child.navigationDelegate = self
+        child.uiDelegate = self
+        child.allowsBackForwardNavigationGestures = false
+        let screenFrame = (webView.window?.screen ?? NSScreen.main)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1400, height: 900)
+        let window = NSWindow(contentRect: screenFrame, styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+        window.title = "Belstrel PACS · Visor"
+        window.isReleasedWhenClosed = false
+        window.collectionBehavior.insert(.fullScreenPrimary)
+        window.contentView = child
+        window.setFrame(screenFrame, display: true)
+        window.makeKeyAndOrderFront(nil)
+        childWindows.append(window)
+        NotificationCenter.default.addObserver(self, selector: #selector(childWindowWillClose(_:)), name: NSWindow.willCloseNotification, object: window)
+        return child
+    }
+
+    @objc private func childWindowWillClose(_ note: Notification) {
+        guard let closed = note.object as? NSWindow else { return }
+        NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: closed)
+        (closed.contentView as? WKWebView)?.stopLoading()
+        childWindows.removeAll { $0 === closed }
+    }
+
+    func webViewDidClose(_ webView: WKWebView) {
+        childWindows.first { $0.contentView === webView }?.close()
     }
 
     private func report(_ error: Error) {

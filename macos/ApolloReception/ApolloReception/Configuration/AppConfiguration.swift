@@ -28,6 +28,9 @@ struct AppConfiguration: Equatable {
     static let baseURLKey = "APOLLO_BASE_URL"
     static let oidcOriginsKey = "APOLLO_OIDC_ORIGINS"
     static let externalOriginsKey = "APOLLO_EXTERNAL_ORIGINS"
+    /// Page the app opens on. Reception by default; the interpretation station uses `/medico`.
+    static let startPathKey = "APOLLO_START_PATH"
+    static let allowedStartPaths: Set<String> = ["/recepcion", "/medico", "/tecnico", "/"]
 
     let environment: ApolloEnvironment
     let baseURL: URL
@@ -58,7 +61,11 @@ struct AppConfiguration: Equatable {
         }
 
         let baseURL = try parseOriginURL(baseValue, key: baseURLKey, environment: environment)
-        guard let receptionURL = URL(string: "/recepcion", relativeTo: baseURL)?.absoluteURL else {
+        let startPath = value(for: startPathKey) ?? "/recepcion"
+        guard allowedStartPaths.contains(startPath) else {
+            throw AppConfigurationError.invalidURL(startPathKey)
+        }
+        guard let receptionURL = URL(string: startPath, relativeTo: baseURL)?.absoluteURL else {
             throw AppConfigurationError.invalidURL(baseURLKey)
         }
         let apolloOrigin = try WebOrigin(url: baseURL)
