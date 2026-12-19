@@ -112,13 +112,21 @@ final class HardwareController: HardwareControlling {
     func drawerStatus() throws -> [String: Any] { drawer.status() }
 
     func openDrawer(payload: [String: Any]) throws -> [String: Any] {
+        NSLog("[drawer] request %@ hardware=%d drawer=%d", payload["reasonCode"] as? String ?? "?", hardwareEnabled ? 1 : 0, drawer.isAvailable ? 1 : 0)
         guard hardwareEnabled else {
             throw BridgeError(code: .drawerUnavailable, message: "POS hardware is not enabled on this Mac.")
         }
         guard !conflictingApplicationRunning() else {
             throw BridgeError(code: .drawerUnavailable, message: "Belstrel PACS no puede abrir el cajón mientras ALTOS está abierto.")
         }
-        return try drawer.open(payload: payload)
+        do {
+            let result = try drawer.open(payload: payload)
+            NSLog("[drawer] %@ ok", payload["reasonCode"] as? String ?? "?")
+            return result
+        } catch {
+            NSLog("[drawer] %@ refused: %@", payload["reasonCode"] as? String ?? "?", String(describing: error))
+            throw error
+        }
     }
 
     func deviceProfile() throws -> [String: Any] {

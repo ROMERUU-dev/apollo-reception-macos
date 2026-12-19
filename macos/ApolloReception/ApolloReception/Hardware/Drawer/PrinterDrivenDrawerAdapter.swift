@@ -65,9 +65,16 @@ final class PrinterDrivenDrawerAdapter {
 
     /// Idempotency key for an authorized request, or nil when the request is not authorized.
     static func authorizedKey(actionID: String, grant: String, reasonCode: String, diagnosticAllowed: Bool) -> String? {
-        if cashSessionReasons.contains(reasonCode), grant.hasPrefix(cashSessionGrantPrefix),
+        if grant.hasPrefix(cashSessionGrantPrefix),
            let sessionID = UUID(uuidString: String(grant.dropFirst(cashSessionGrantPrefix.count))) {
-            return "\(reasonCode):\(sessionID.uuidString.lowercased())"
+            if cashSessionReasons.contains(reasonCode) {
+                return "\(reasonCode):\(sessionID.uuidString.lowercased())"
+            }
+            // Manual "Abrir cajón" from the cash screen of an open session: each press opens once,
+            // still limited by the cooldown.
+            if reasonCode == "supervisor_override" {
+                return "manual:\(actionID.lowercased())"
+            }
         }
         if diagnosticAllowed, grant == diagnosticGrant, reasonCode == "supervisor_override" {
             return "diagnostic:\(actionID)"

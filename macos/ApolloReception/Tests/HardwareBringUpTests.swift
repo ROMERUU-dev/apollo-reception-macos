@@ -198,6 +198,14 @@ final class HardwareBringUpTests: XCTestCase {
         assertBridgeError(.drawerUnauthorized) { try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000004", "cash_payment")) }
         assertBridgeError(.drawerUnauthorized) { try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000005", "cash_opening", "cash-session:not-a-uuid")) }
         assertBridgeError(.drawerUnauthorized) { try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000006", "supervisor_override", PrinterDrivenDrawerAdapter.diagnosticGrant)) }
+        // Manual button: every press with a new action id pulses, subject to the cooldown.
+        clock.addTimeInterval(PrinterDrivenDrawerAdapter.cooldown)
+        _ = try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000007", "supervisor_override"))
+        XCTAssertEqual(printer.drawerSubmissions, 3)
+        assertBridgeError(.cooldownActive) { try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000008", "supervisor_override")) }
+        clock.addTimeInterval(PrinterDrivenDrawerAdapter.cooldown)
+        _ = try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000009", "supervisor_override"))
+        XCTAssertEqual(printer.drawerSubmissions, 4)
     }
 
     func testCashDrawerStaysClosedWhileAltosRunsOrHardwareIsOff() {
