@@ -39,7 +39,7 @@ final class ECLinePrinterAdapter: PrinterAdapter {
         printJobID: String
     ) throws -> Int {
         guard isAvailable else {
-            throw BridgeError(code: .printerUnavailable, message: "Apollo EC Line CUPS queue is unavailable.")
+            throw BridgeError(code: .printerUnavailable, message: "La cola CUPS de la EC Line de Belstrel PACS no está disponible.")
         }
         let logo = preferences.logoEnabled && (document["facility"] as? [String: Any])?["logoReference"] as? String == TicketLogoStore.assetID
             ? logoStore.assetURL
@@ -57,18 +57,18 @@ final class ECLinePrinterAdapter: PrinterAdapter {
         return try spooler.submit(
             data: job,
             queue: Self.queueName,
-            jobName: "Apollo synthetic receipt \(printJobID.prefix(8))"
+            jobName: "Belstrel PACS recibo \(printJobID.prefix(8))"
         )
     }
 
     func submitDrawerPulse(actionID: String) throws -> Int {
         guard isAvailable else {
-            throw BridgeError(code: .printerUnavailable, message: "Apollo EC Line CUPS queue is unavailable.")
+            throw BridgeError(code: .printerUnavailable, message: "La cola CUPS de la EC Line de Belstrel PACS no está disponible.")
         }
         return try spooler.submit(
             data: ESCPOSJobBuilder.drawerPulse(),
             queue: Self.queueName,
-            jobName: "Apollo diagnostic drawer \(actionID.prefix(8))"
+            jobName: "Belstrel PACS cajón \(actionID.prefix(8))"
         )
     }
 }
@@ -218,10 +218,14 @@ struct ReceiptRasterizer {
         return NSSize(width: original.width * scale, height: original.height * scale)
     }
 
-    private func receiptLines(_ document: [String: Any], columns: Int) -> [String] {
+    func receiptLines(_ document: [String: Any], columns: Int) -> [String] {
         var output: [String] = []
         let facility = document["facility"] as? [String: Any]
-        appendCentered(facility?["name"] as? String ?? "APOLLO PACS", to: &output, columns: columns)
+        appendCentered(facility?["name"] as? String ?? "BELSTREL PACS", to: &output, columns: columns)
+        if let legalName = facility?["legalName"] as? String, !legalName.isEmpty { appendCentered(legalName, to: &output, columns: columns) }
+        if let taxID = facility?["taxId"] as? String, !taxID.isEmpty { appendCentered("RFC \(taxID)", to: &output, columns: columns) }
+        if let address = facility?["address"] as? String, !address.isEmpty { appendCentered(address, to: &output, columns: columns) }
+        if let phone = facility?["phone"] as? String, !phone.isEmpty { appendCentered("Tel. \(phone)", to: &output, columns: columns) }
         if let header = document["header"] as? [String: Any], let values = header["lines"] as? [String] {
             values.forEach { appendCentered($0, to: &output, columns: columns) }
         }

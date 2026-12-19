@@ -244,6 +244,8 @@ final class HardwareBringUpTests: XCTestCase {
             logoStore: TicketLogoStore(baseURL: temporaryURL),
             profileStore: DeviceProfileStore(baseURL: temporaryURL),
             environment: environment,
+            // Isolated defaults: the reception iMac enables hardware in the app's real defaults domain.
+            userDefaults: UserDefaults(suiteName: "HardwareBringUpTests-\(UUID().uuidString)")!,
             conflictingApplicationRunning: conflictingApplicationRunning,
             now: now
         )
@@ -258,7 +260,7 @@ final class HardwareBringUpTests: XCTestCase {
         return [
             "version": 1, "kind": "voucher", "documentId": "92000000-0000-4000-8000-000000000001",
             "reference": "TEST-0001", "issuedAt": "2026-07-10T00:00:00.000Z",
-            "facility": ["name": "APOLLO PACS"],
+            "facility": ["name": "BELSTREL PACS"],
             "lines": [["description": "Línea sintética larga á é í ó ú ñ Ñ para validar wrapping", "quantity": "1", "unitAmount": money, "total": money]],
             "subtotal": money, "adjustments": [], "total": money,
             "payments": [["method": "cash", "label": "Pago", "amount": money]],
@@ -355,6 +357,16 @@ final class ReceiptRasterLayoutTests: XCTestCase {
     private func ink(_ bitmap: ReceiptBitmap, x: Int, y: Int) -> Bool {
         let byte = bitmap.packedMonochromeData[y * (bitmap.width / 8) + x / 8]
         return byte & UInt8(0x80 >> (x % 8)) != 0
+    }
+
+    func testReceiptPrintsFacilityDetailsAndBelstrelDefault() {
+        let lines = ReceiptRasterizer().receiptLines([
+            "facility": ["name": "Radio diagnostico", "legalName": "Razon Social SA", "taxId": "XAXX010101000", "address": "Calle 1", "phone": "638 000 0000"],
+        ], columns: 48).map { $0.trimmingCharacters(in: .whitespaces) }
+        XCTAssertEqual(Array(lines.prefix(5)), ["Radio diagnostico", "Razon Social SA", "RFC XAXX010101000", "Calle 1", "Tel. 638 000 0000"])
+        let fallback = ReceiptRasterizer().receiptLines([:], columns: 48).map { $0.trimmingCharacters(in: .whitespaces) }
+        XCTAssertEqual(fallback.first, "BELSTREL PACS")
+        XCTAssertFalse(fallback.joined().uppercased().contains("APOLLO"))
     }
 
     func testFullWidthTextFitsInsidePrintableArea() throws {

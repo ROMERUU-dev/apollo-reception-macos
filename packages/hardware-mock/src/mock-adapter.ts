@@ -126,7 +126,7 @@ export class MockDesktopAdapter implements ApolloDesktopBridge {
     return result;
   }
   getDeviceProfile() { return Promise.resolve({
-    deviceId: 'mock-linux-1', displayName: 'Apollo Linux Hardware Simulator', platform: 'mock-linux' as const, settingsWritable: true,
+    deviceId: 'mock-linux-1', displayName: 'Belstrel PACS Linux Hardware Simulator', platform: 'mock-linux' as const, settingsWritable: true,
     selectedPrinterId: 'mock-printer-1', ticket: { width: '80mm' as const, cutMode: 'partial' as const, logoEnabled: Boolean(this.ticketLogo), logoAlignment: 'center' as const, ...(this.ticketLogo ? { logo: this.ticketLogo } : {}) },
     diagnosticDrawerEnabled: false,
   }); }

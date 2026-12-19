@@ -6,7 +6,7 @@ struct ApolloReceptionApp: App {
     @StateObject private var appState = AppState()
 
     var body: some Scene {
-        WindowGroup("Apollo Reception") {
+        WindowGroup("Belstrel PACS") {
             ContentView(appState: appState)
                 .frame(minWidth: 900, minHeight: 620)
         }
@@ -34,7 +34,7 @@ private struct ContentView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "lock.shield")
                         .font(.system(size: 38))
-                    Text("Apollo Reception is not configured")
+                    Text("Belstrel PACS no está configurado")
                         .font(.title2)
                     Text(appState.configurationError ?? "Configuration is unavailable.")
                         .foregroundStyle(.secondary)
@@ -84,7 +84,7 @@ private struct LocalDiagnosticsView: View {
                     .font(.system(size: 30))
                     .foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Diagnóstico local de Apollo")
+                    Text("Diagnóstico local de Belstrel PACS")
                         .font(.title2)
                     Text("Sin servidor, sin datos clínicos y sin control de cajón")
                         .foregroundStyle(.secondary)
@@ -110,7 +110,7 @@ private struct LocalDiagnosticsView: View {
                             .scaledToFit()
                             .frame(maxWidth: 420)
                             .background(Color.white)
-                            .accessibilityLabel("Vista previa del ticket sintético Apollo")
+                            .accessibilityLabel("Vista previa del ticket sintético Belstrel PACS")
                     } else {
                         ProgressView("Generando vista previa local…")
                             .frame(maxWidth: .infinity, minHeight: 280)
