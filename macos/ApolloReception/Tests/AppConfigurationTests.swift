@@ -86,6 +86,17 @@ final class AppConfigurationTests: XCTestCase {
         XCTAssertNil(state.configuration)
     }
 
+    func testStationStartPathIsConfigurableAndAllowListed() throws {
+        let base = [AppConfiguration.environmentKey: "production", AppConfiguration.baseURLKey: "https://192.168.1.80:20443"]
+        XCTAssertEqual(try load(base).receptionURL.absoluteString, "https://192.168.1.80:20443/recepcion")
+        var medico = base; medico[AppConfiguration.startPathKey] = "/medico"
+        XCTAssertEqual(try load(medico).receptionURL.absoluteString, "https://192.168.1.80:20443/medico")
+        var external = base; external[AppConfiguration.startPathKey] = "https://evil.example/"
+        XCTAssertThrowsError(try load(external)) { error in
+            XCTAssertEqual(error as? AppConfigurationError, .invalidURL(AppConfiguration.startPathKey))
+        }
+    }
+
     private func load(_ values: [String: String]) throws -> AppConfiguration {
         let suite = "ApolloReceptionTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
