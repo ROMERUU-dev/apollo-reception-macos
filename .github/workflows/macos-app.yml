@@ -1,0 +1,38 @@
+name: macos-app
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Build Release (universal, ad-hoc signed)
+        working-directory: macos/ApolloReception
+        run: |
+          xcodebuild -project ApolloReception.xcodeproj -scheme ApolloReception \
+            -configuration Release -derivedDataPath "$RUNNER_TEMP/dd" \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Sign and zip
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Release/ApolloReception.app"
+          codesign --force --deep -s - "$APP"
+          codesign --verify --deep --strict "$APP"
+          lipo -info "$APP/Contents/MacOS/ApolloReception"
+          mkdir -p dist
+          ditto -c -k --keepParent "$APP" "dist/BelstrelPACS-app-${GITHUB_SHA::7}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BelstrelPACS-app
+          path: dist/*.zip
+          retention-days: 14
