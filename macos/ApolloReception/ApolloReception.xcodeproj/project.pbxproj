@@ -35,6 +35,7 @@
 		CFADF306D593DBD6B1B2F9B2 /* BridgeError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4735CC42E08673886BA90C1B /* BridgeError.swift */; };
 		D51E69B899804D4C1C7CD75E /* PrinterDrivenDrawerAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAE1CB74D676F25914AD7AF9 /* PrinterDrivenDrawerAdapter.swift */; };
 		E6B4C5DA5F49FE7DA8926079 /* PrinterAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B9F851011802ACC327E193F /* PrinterAdapter.swift */; };
+		5A1E0C0FFEE0000000000004 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 5A1E0C0FFEE0000000000003 /* AppIcon.icns */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -55,6 +56,7 @@
 		22CD028496DB9094C0C0BC93 /* AppConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfiguration.swift; sourceTree = "<group>"; };
 		27F0AB032C9436CE70C1B54C /* WebViewCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewCoordinator.swift; sourceTree = "<group>"; };
 		2EE8290A25B0E6AD7E0132DF /* HardwareController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareController.swift; sourceTree = "<group>"; };
+		5A1E0C0FFEE0000000000003 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		392E200E63172CD6FB6CE451 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4735CC42E08673886BA90C1B /* BridgeError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeError.swift; sourceTree = "<group>"; };
 		4A0437A97B033F5052285C2E /* ECLinePrinterAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ECLinePrinterAdapter.swift; sourceTree = "<group>"; };
@@ -189,6 +191,7 @@
 		E9A2BFA13862649870A51567 /* ApolloReception */ = {
 			isa = PBXGroup;
 			children = (
+				5A1E0C0FFEE0000000000003 /* AppIcon.icns */,
 				392E200E63172CD6FB6CE451 /* Info.plist */,
 				9486E0BFB61B7AAE5743596F /* App */,
 				0A5075476437A22D67A68324 /* Bridge */,
@@ -231,6 +234,7 @@
 			buildConfigurationList = 67376D185940762E392626DB /* Build configuration list for PBXNativeTarget "ApolloReception" */;
 			buildPhases = (
 				326F437903128B16E51EBCE9 /* Sources */,
+				5A1E0C0FFEE0000000000005 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -275,6 +279,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		5A1E0C0FFEE0000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A1E0C0FFEE0000000000004 /* AppIcon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		326F437903128B16E51EBCE9 /* Sources */ = {
