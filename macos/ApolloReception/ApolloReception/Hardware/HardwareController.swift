@@ -34,12 +34,21 @@ final class HardwareController: HardwareControlling {
         // on the reception Mac. Drawer control stays Debug-only regardless.
         hardwareEnabled = environment["APOLLO_ENABLE_POS_HARDWARE"] == "1"
             || userDefaults.bool(forKey: "APOLLO_ENABLE_POS_HARDWARE")
+        // The cash drawer hangs off the receipt printer (RJ11). It opens on cash opening/closing when
+        // this Mac opts in with `APOLLO_ENABLE_CASH_DRAWER`; the supervisor diagnostic stays Debug-only.
         #if DEBUG
-        let drawerEnabled = environment["APOLLO_ENABLE_DRAWER_DIAGNOSTICS"] == "1"
+        let diagnosticAllowed = environment["APOLLO_ENABLE_DRAWER_DIAGNOSTICS"] == "1"
         #else
-        let drawerEnabled = false
+        let diagnosticAllowed = false
         #endif
-        drawer = PrinterDrivenDrawerAdapter(printer: selectedPrinter, enabled: drawerEnabled, now: now)
+        let cashDrawerEnabled = environment["APOLLO_ENABLE_CASH_DRAWER"] == "1"
+            || userDefaults.bool(forKey: "APOLLO_ENABLE_CASH_DRAWER")
+        drawer = PrinterDrivenDrawerAdapter(
+            printer: selectedPrinter,
+            enabled: diagnosticAllowed || cashDrawerEnabled,
+            diagnosticAllowed: diagnosticAllowed,
+            now: now
+        )
     }
 
     func capabilities() -> [String: Any] {
@@ -103,7 +112,21 @@ final class HardwareController: HardwareControlling {
     func drawerStatus() throws -> [String: Any] { drawer.status() }
 
     func openDrawer(payload: [String: Any]) throws -> [String: Any] {
-        try drawer.open(payload: payload)
+        NSLog("[drawer] request %@ hardware=%d drawer=%d", payload["reasonCode"] as? String ?? "?", hardwareEnabled ? 1 : 0, drawer.isAvailable ? 1 : 0)
+        guard hardwareEnabled else {
+            throw BridgeError(code: .drawerUnavailable, message: "POS hardware is not enabled on this Mac.")
+        }
+        guard !conflictingApplicationRunning() else {
+            throw BridgeError(code: .drawerUnavailable, message: "Belstrel PACS no puede abrir el cajón mientras ALTOS está abierto.")
+        }
+        do {
+            let result = try drawer.open(payload: payload)
+            NSLog("[drawer] %@ ok", payload["reasonCode"] as? String ?? "?")
+            return result
+        } catch {
+            NSLog("[drawer] %@ refused: %@", payload["reasonCode"] as? String ?? "?", String(describing: error))
+            throw error
+        }
     }
 
     func deviceProfile() throws -> [String: Any] {

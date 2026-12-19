@@ -175,6 +175,47 @@ final class HardwareBringUpTests: XCTestCase {
         assertBridgeError(.printerUnavailable) { try controller.updateDeviceProfile(payload: ["printerId": "arbitrary-usb-device"]) }
     }
 
+    func testCashOpeningAndClosingOpenTheDrawerOncePerSession() throws {
+        var clock = Date(timeIntervalSince1970: 1_700_000_000)
+        let printer = RecordingPrinter()
+        let controller = makeController(printer: printer, environment: ["APOLLO_ENABLE_POS_HARDWARE": "1", "APOLLO_ENABLE_CASH_DRAWER": "1"], now: { clock })
+        XCTAssertEqual(controller.capabilities()["cashDrawer"] as? Bool, true)
+        func payload(_ id: String, _ reason: String, _ grant: String = "cash-session:a1b2c3d4-0000-4000-8000-000000000001") -> [String: Any] {
+            ["actionId": id, "authorizationGrant": grant, "reasonCode": reason]
+        }
+        let opened = try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000001", "cash_opening"))
+        XCTAssertEqual(opened["status"] as? String, "pulse_sent")
+        XCTAssertEqual(opened["reasonCode"] as? String, "cash_opening")
+        XCTAssertEqual(printer.drawerSubmissions, 1)
+        // Same session and reason with a new action id: no second pulse.
+        let repeated = try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000002", "cash_opening"))
+        XCTAssertEqual(repeated["actionId"] as? String, "92000000-0000-4000-8000-000000000002")
+        XCTAssertEqual(printer.drawerSubmissions, 1)
+        clock.addTimeInterval(PrinterDrivenDrawerAdapter.cooldown)
+        _ = try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000003", "cash_closing"))
+        XCTAssertEqual(printer.drawerSubmissions, 2)
+        // Other reasons, malformed grants and the diagnostic grant are refused in production mode.
+        assertBridgeError(.drawerUnauthorized) { try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000004", "cash_payment")) }
+        assertBridgeError(.drawerUnauthorized) { try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000005", "cash_opening", "cash-session:not-a-uuid")) }
+        assertBridgeError(.drawerUnauthorized) { try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000006", "supervisor_override", PrinterDrivenDrawerAdapter.diagnosticGrant)) }
+        // Manual button: every press with a new action id pulses, subject to the cooldown.
+        clock.addTimeInterval(PrinterDrivenDrawerAdapter.cooldown)
+        _ = try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000007", "supervisor_override"))
+        XCTAssertEqual(printer.drawerSubmissions, 3)
+        assertBridgeError(.cooldownActive) { try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000008", "supervisor_override")) }
+        clock.addTimeInterval(PrinterDrivenDrawerAdapter.cooldown)
+        _ = try controller.openDrawer(payload: payload("92000000-0000-4000-8000-000000000009", "supervisor_override"))
+        XCTAssertEqual(printer.drawerSubmissions, 4)
+    }
+
+    func testCashDrawerStaysClosedWhileAltosRunsOrHardwareIsOff() {
+        let altos = makeController(printer: RecordingPrinter(), environment: ["APOLLO_ENABLE_POS_HARDWARE": "1", "APOLLO_ENABLE_CASH_DRAWER": "1"], conflictingApplicationRunning: { true })
+        let grant: [String: Any] = ["actionId": "93000000-0000-4000-8000-000000000001", "authorizationGrant": "cash-session:a1b2c3d4-0000-4000-8000-000000000001", "reasonCode": "cash_opening"]
+        assertBridgeError(.drawerUnavailable) { try altos.openDrawer(payload: grant) }
+        let off = makeController(printer: RecordingPrinter(), environment: ["APOLLO_ENABLE_CASH_DRAWER": "1"])
+        assertBridgeError(.drawerUnavailable) { try off.openDrawer(payload: grant) }
+    }
+
     func testDrawerDebugGateProductionDenialCooldownAndUnknownStatus() throws {
         let disabledPrinter = RecordingPrinter()
         let disabled = makeController(printer: disabledPrinter, environment: ["APOLLO_ENABLE_POS_HARDWARE": "1"])
