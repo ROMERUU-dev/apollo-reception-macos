@@ -13,6 +13,7 @@
 		1BD1D245F50CFF52D2232003 /* AppConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22CD028496DB9094C0C0BC93 /* AppConfiguration.swift */; };
 		29694583B3B831790E1EEFA4 /* AppConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7B76373BC3C9FE8056C3773 /* AppConfigurationTests.swift */; };
 		3AF13FA9C11A2CF8D02E0033 /* ReceptionWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A16E1EB04633C957F2BEE2A0 /* ReceptionWebView.swift */; };
+		5A1E0C0FFEE0000000000001 /* AutoScalingWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E0C0FFEE0000000000002 /* AutoScalingWebView.swift */; };
 		3D34AB44027062757B3D6463 /* BridgeProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C97B0CFB3BCC18EE6BB1870B /* BridgeProtocol.swift */; };
 		413DCEC72370AC669667B330 /* Environment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 646BA2946D8CE9955E7430DF /* Environment.swift */; };
 		46EDFB9BCEC8499FA3D3C94B /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA84F35D2C3A66CDB3CE0C7 /* AppState.swift */; };
@@ -34,6 +35,7 @@
 		CFADF306D593DBD6B1B2F9B2 /* BridgeError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4735CC42E08673886BA90C1B /* BridgeError.swift */; };
 		D51E69B899804D4C1C7CD75E /* PrinterDrivenDrawerAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAE1CB74D676F25914AD7AF9 /* PrinterDrivenDrawerAdapter.swift */; };
 		E6B4C5DA5F49FE7DA8926079 /* PrinterAdapter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B9F851011802ACC327E193F /* PrinterAdapter.swift */; };
+		5A1E0C0FFEE0000000000004 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 5A1E0C0FFEE0000000000003 /* AppIcon.icns */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -54,6 +56,7 @@
 		22CD028496DB9094C0C0BC93 /* AppConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfiguration.swift; sourceTree = "<group>"; };
 		27F0AB032C9436CE70C1B54C /* WebViewCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewCoordinator.swift; sourceTree = "<group>"; };
 		2EE8290A25B0E6AD7E0132DF /* HardwareController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareController.swift; sourceTree = "<group>"; };
+		5A1E0C0FFEE0000000000003 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
 		392E200E63172CD6FB6CE451 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4735CC42E08673886BA90C1B /* BridgeError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeError.swift; sourceTree = "<group>"; };
 		4A0437A97B033F5052285C2E /* ECLinePrinterAdapter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ECLinePrinterAdapter.swift; sourceTree = "<group>"; };
@@ -66,6 +69,7 @@
 		989C87D462AD77A6B437F918 /* HardwareBringUpTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HardwareBringUpTests.swift; sourceTree = "<group>"; };
 		9D4A39B337A6B6073F90D8C6 /* TicketLogoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TicketLogoStore.swift; sourceTree = "<group>"; };
 		9D60A0E4B289D12F260D178E /* OriginPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OriginPolicy.swift; sourceTree = "<group>"; };
+		5A1E0C0FFEE0000000000002 /* AutoScalingWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoScalingWebView.swift; sourceTree = "<group>"; };
 		A16E1EB04633C957F2BEE2A0 /* ReceptionWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceptionWebView.swift; sourceTree = "<group>"; };
 		A8BD53BEC10BF4A9F6FA159B /* BridgeDispatcherTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeDispatcherTests.swift; sourceTree = "<group>"; };
 		ABA84F35D2C3A66CDB3CE0C7 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
@@ -117,6 +121,7 @@
 			children = (
 				E9FF311325208598EE2B2A44 /* NavigationPolicy.swift */,
 				9D60A0E4B289D12F260D178E /* OriginPolicy.swift */,
+				5A1E0C0FFEE0000000000002 /* AutoScalingWebView.swift */,
 				A16E1EB04633C957F2BEE2A0 /* ReceptionWebView.swift */,
 				27F0AB032C9436CE70C1B54C /* WebViewCoordinator.swift */,
 			);
@@ -186,6 +191,7 @@
 		E9A2BFA13862649870A51567 /* ApolloReception */ = {
 			isa = PBXGroup;
 			children = (
+				5A1E0C0FFEE0000000000003 /* AppIcon.icns */,
 				392E200E63172CD6FB6CE451 /* Info.plist */,
 				9486E0BFB61B7AAE5743596F /* App */,
 				0A5075476437A22D67A68324 /* Bridge */,
@@ -228,6 +234,7 @@
 			buildConfigurationList = 67376D185940762E392626DB /* Build configuration list for PBXNativeTarget "ApolloReception" */;
 			buildPhases = (
 				326F437903128B16E51EBCE9 /* Sources */,
+				5A1E0C0FFEE0000000000005 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -273,6 +280,17 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXResourcesBuildPhase section */
+		5A1E0C0FFEE0000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5A1E0C0FFEE0000000000004 /* AppIcon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
 /* Begin PBXSourcesBuildPhase section */
 		326F437903128B16E51EBCE9 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -296,6 +314,7 @@
 				C85A44A221DFB306F3F79656 /* OriginPolicy.swift in Sources */,
 				E6B4C5DA5F49FE7DA8926079 /* PrinterAdapter.swift in Sources */,
 				D51E69B899804D4C1C7CD75E /* PrinterDrivenDrawerAdapter.swift in Sources */,
+				5A1E0C0FFEE0000000000001 /* AutoScalingWebView.swift in Sources */,
 				3AF13FA9C11A2CF8D02E0033 /* ReceptionWebView.swift in Sources */,
 				AD3B0B245D9BA5E6EDEB09F7 /* TicketLogoStore.swift in Sources */,
 				03F165D7B0AF540F89D93B61 /* WebViewCoordinator.swift in Sources */,

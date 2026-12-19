@@ -27,7 +27,7 @@ describe('WKWebView bridge transport', () => {
 
   it('fails closed when no reply handler is present', () => {
     expect(hasApolloWebKitBridge({})).toBe(false);
-    expect(() => createApolloWebKitTransport({})).toThrow('Apollo WKWebView bridge is unavailable.');
+    expect(() => createApolloWebKitTransport({})).toThrow('Belstrel PACS WKWebView bridge is unavailable.');
   });
 
   it('gives the native file picker an interactive timeout without relaxing ordinary calls', async () => {

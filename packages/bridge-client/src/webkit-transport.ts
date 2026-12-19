@@ -16,7 +16,7 @@ export function hasApolloWebKitBridge(windowLike: ApolloWebKitWindow): boolean {
 
 export function createApolloWebKitTransport(windowLike: ApolloWebKitWindow): BridgeTransport {
   const handler = windowLike.apolloNativeBridge ?? windowLike.webkit?.messageHandlers?.apolloBridge;
-  if (!handler) throw new Error('Apollo WKWebView bridge is unavailable.');
+  if (!handler) throw new Error('Belstrel PACS WKWebView bridge is unavailable.');
 
   return {
     send(request: BridgeRequest, signal: AbortSignal): Promise<unknown> {

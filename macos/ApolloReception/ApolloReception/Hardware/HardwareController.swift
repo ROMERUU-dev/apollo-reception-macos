@@ -62,13 +62,13 @@ final class HardwareController: HardwareControlling {
             return ["printerId": id, "state": "unavailable", "message": "Printer is not supported by this adapter."]
         }
         guard printer.isAvailable else {
-            return ["printerId": id, "state": "unavailable", "message": "Apollo CUPS queue is not configured."]
+            return ["printerId": id, "state": "unavailable", "message": "La cola CUPS de Belstrel PACS no está configurada."]
         }
         if conflictingApplicationRunning() {
             return [
                 "printerId": id,
                 "state": "busy",
-                "message": "Apollo printing is blocked while Altos is running on the shared USB printer."
+                "message": "Belstrel PACS no puede imprimir mientras ALTOS está abierto (comparten la impresora USB)."
             ]
         }
         return [
@@ -117,7 +117,7 @@ final class HardwareController: HardwareControlling {
         if let logo = logoStore.metadata() { ticket["logo"] = logo.dictionary }
         return [
             "deviceId": "apollo-reception-imac",
-            "displayName": "Apollo Reception iMac",
+            "displayName": "Belstrel PACS Recepción iMac",
             "platform": "macos",
             "settingsWritable": true,
             "selectedPrinterId": preferences.printerId,
@@ -174,7 +174,7 @@ final class HardwareController: HardwareControlling {
         guard !conflictingApplicationRunning() else {
             throw BridgeError(
                 code: .printerBusy,
-                message: "Apollo printing is blocked while Altos is running on the shared USB printer."
+                message: "Belstrel PACS no puede imprimir mientras ALTOS está abierto (comparten la impresora USB)."
             )
         }
         var preferences = profileStore.load()
@@ -200,7 +200,7 @@ final class HardwareController: HardwareControlling {
         guard !conflictingApplicationRunning() else {
             throw BridgeError(
                 code: .printerBusy,
-                message: "Apollo printing is blocked while Altos is running on the shared USB printer."
+                message: "Belstrel PACS no puede imprimir mientras ALTOS está abierto (comparten la impresora USB)."
             )
         }
         guard hardwareEnabled && printer.isAvailable else {
@@ -232,7 +232,7 @@ final class HardwareController: HardwareControlling {
             "reference": "TEST-0001",
             "issuedAt": Self.timestamp(now()),
             "header": ["lines": ["PRUEBA DE IMPRESIÓN", "Bridge: Connected"]],
-            "facility": ["name": "APOLLO PACS"]
+            "facility": ["name": "BELSTREL PACS"]
                 .merging(includeLogo ? ["logoReference": TicketLogoStore.assetID] : [:]) { current, _ in current },
             "lines": [["description": "Texto sintético á é í ó ú ñ Ñ", "quantity": "1", "unitAmount": money, "total": money]],
             "subtotal": money,

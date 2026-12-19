@@ -46,7 +46,7 @@ final class CUPSRawSpooler: RawPrintSpooling {
 
     func submit(data: Data, queue: String, jobName: String) throws -> Int {
         guard queueExists(queue) else {
-            throw BridgeError(code: .printerUnavailable, message: "Configured Apollo printer queue is unavailable.")
+            throw BridgeError(code: .printerUnavailable, message: "La cola de impresora configurada en Belstrel PACS no está disponible.")
         }
         guard let handle = dlopen("/usr/lib/libcups.2.dylib", RTLD_NOW | RTLD_LOCAL),
               let printSymbol = dlsym(handle, "cupsPrintFile"),
