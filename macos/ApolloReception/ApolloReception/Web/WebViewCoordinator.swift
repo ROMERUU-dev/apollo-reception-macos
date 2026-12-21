@@ -48,7 +48,12 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
             webView.load(navigationAction.request)
         case .openExternally:
             decisionHandler(.cancel)
-            if let url = navigationAction.request.url { NSWorkspace.shared.open(url) }
+            if let url = navigationAction.request.url { openExternally(url) }
+            // A window the portal opened blank and then sent to WhatsApp would stay empty: close it.
+            if webView !== self.webView, webView.url == nil || webView.url?.absoluteString == "about:blank" {
+                let blank = childWindows.first { $0.contentView === webView }
+                DispatchQueue.main.async { blank?.close() }
+            }
         case .block:
             appState.noteBlockedNavigation(navigationAction.request.url)
             decisionHandler(.cancel)
@@ -131,7 +136,7 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
             switch navigationPolicy.disposition(for: NavigationRequest(url: url, isUserInitiated: true, opensNewWindow: false)) {
             case .allow, .loadInCurrentWebView: break
             case .openExternally:
-                if let url { NSWorkspace.shared.open(url) }
+                if let url { openExternally(url) }
                 return nil
             case .block:
                 appState.noteBlockedNavigation(url)
@@ -174,6 +179,17 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         childWindows.append(window)
         NotificationCenter.default.addObserver(self, selector: #selector(childWindowWillClose(_:)), name: NSWindow.willCloseNotification, object: window)
         return child
+    }
+
+    /// WhatsApp links go to the WhatsApp app when it is installed (Mac App Store / WhatsApp
+    /// Desktop handles `whatsapp://`); otherwise to the default browser, which offers the same.
+    private func openExternally(_ url: URL) {
+        if WhatsAppLink.matches(url), let app = WhatsAppLink.appURL(for: url),
+           NSWorkspace.shared.urlForApplication(toOpen: app) != nil {
+            NSWorkspace.shared.open(app)
+            return
+        }
+        NSWorkspace.shared.open(url)
     }
 
     /// Any screen but the list's: the built-in display first (the iMac), then the primary one.

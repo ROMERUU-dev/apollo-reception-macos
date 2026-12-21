@@ -41,6 +41,23 @@ final class NavigationPolicyTests: XCTestCase {
         XCTAssertEqual(disposition("https://docs.example/help", userInitiated: false), .block)
     }
 
+    func testWhatsAppLinksOpenOutsideEvenFromScript() {
+        XCTAssertEqual(disposition("https://wa.me/526383837070?text=Hola"), .openExternally)
+        XCTAssertEqual(disposition("https://api.whatsapp.com/send?phone=526383837070"), .openExternally)
+        XCTAssertEqual(disposition("whatsapp://send?phone=526383837070"), .openExternally)
+        XCTAssertEqual(disposition("http://wa.me/526383837070"), .block)
+        XCTAssertEqual(disposition("https://wa.me.evil.example/1"), .block)
+    }
+
+    func testWhatsAppAppURLKeepsPhoneAndText() throws {
+        let app = try XCTUnwrap(WhatsAppLink.appURL(for: XCTUnwrap(URL(string: "https://wa.me/16025551234?text=Su%20estudio%20https%3A%2F%2Fportal.example%2Fp%3Ftoken%3Dabc"))))
+        let items = URLComponents(url: app, resolvingAgainstBaseURL: false)?.queryItems
+        XCTAssertEqual(app.scheme, "whatsapp")
+        XCTAssertEqual(app.host, "send")
+        XCTAssertEqual(items?.first { $0.name == "phone" }?.value, "16025551234")
+        XCTAssertEqual(items?.first { $0.name == "text" }?.value, "Su estudio https://portal.example/p?token=abc")
+    }
+
     func testApolloNewWindowLoadsInCurrentWebView() {
         XCTAssertEqual(disposition("https://apollo.example/recepcion/settings", opensNewWindow: true), .loadInCurrentWebView)
     }
