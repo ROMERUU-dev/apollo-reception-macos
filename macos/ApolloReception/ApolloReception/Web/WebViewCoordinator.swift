@@ -18,9 +18,11 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
     var lastReloadGeneration = 0
     /// Windows opened by the portal with `window.open` (e.g. the study viewer). Kept alive here.
     private var childWindows: [NSWindow] = []
-    /// Viewer windows opened from the main portal window (the list). Only one is kept: opening
-    /// another study replaces it, so studies don't pile up as windows.
+    /// Viewer windows opened from the main portal window (the list): one per open study, shown as
+    /// TABS of one window. The technician leaves the next studies open; signing one closes its tab
+    /// (the list closes it) and the next one stays. The tab shows the page title (the patient).
     private var viewerWindows: [NSWindow] = []
+    private var titleObservations: [ObjectIdentifier: NSKeyValueObservation] = [:]
 
     init(configuration: AppConfiguration, appState: AppState) {
         navigationPolicy = NavigationPolicy(origins: OriginPolicy(configuration: configuration))
@@ -165,10 +167,22 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         window.isReleasedWhenClosed = false
         window.collectionBehavior.insert(.fullScreenPrimary)
         window.contentView = child
-        window.setFrame(frame, display: true)
         if openedFromList {
-            viewerWindows.forEach { $0.close() }
-            viewerWindows = [window]
+            window.tabbingIdentifier = "belstrel-visor"
+            window.tabbingMode = .preferred
+            // The tab label follows the viewer's <title> ("PACIENTE · Belstrel PACS").
+            titleObservations[ObjectIdentifier(window)] = child.observe(\.title, options: [.new]) { [weak window] view, _ in
+                guard let title = view.title, !title.isEmpty else { return }
+                DispatchQueue.main.async { window?.title = title }
+            }
+            if let host = viewerWindows.last(where: { $0.isVisible }) {
+                host.addTabbedWindow(window, ordered: .above)
+            } else {
+                window.setFrame(frame, display: true)
+            }
+            viewerWindows.append(window)
+        } else {
+            window.setFrame(frame, display: true)
         }
         window.makeKeyAndOrderFront(nil)
         childWindows.append(window)
@@ -277,6 +291,13 @@ final class WebViewCoordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         (closed.contentView as? WKWebView)?.stopLoading()
         childWindows.removeAll { $0 === closed }
         viewerWindows.removeAll { $0 === closed }
+        titleObservations.removeValue(forKey: ObjectIdentifier(closed))?.invalidate()
+    }
+
+    /// `win.focus()` from the list on a study that is already open: bring its tab to the front.
+    @objc(_focusWebView:)
+    func _focusWebView(_ webView: WKWebView) {
+        webView.window?.makeKeyAndOrderFront(nil)
     }
 
     func webViewDidClose(_ webView: WKWebView) {
