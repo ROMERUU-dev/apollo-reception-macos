@@ -5,6 +5,18 @@ import SwiftUI
 struct ApolloReceptionApp: App {
     @StateObject private var appState = AppState()
 
+    init() {
+        // Corrector del reporte del médico: WKWebView solo subraya y autocorrige si la app lo tiene
+        // encendido en sus preferencias (WebKit lee estas llaves). Se registran como valor por
+        // defecto para que Edición > Ortografía siga pudiendo apagarlo.
+        UserDefaults.standard.register(defaults: [
+            "WebContinuousSpellCheckingEnabled": true,
+            "WebAutomaticSpellingCorrectionEnabled": true,
+            "WebAutomaticTextReplacementEnabled": true,
+            "WebGrammarCheckingEnabled": false,
+        ])
+    }
+
     var body: some Scene {
         WindowGroup("Belstrel PACS") {
             ContentView(appState: appState)
